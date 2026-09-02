@@ -262,7 +262,10 @@ for ($m = $beg_date; $m <= $end_date;  $m = strtotime(date('Y-m-01', $m).'+1 mon
         $row = $row + 4;
     }
 }
-
+    // 把前面所有不需要的輸出清掉
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     //header('Content-Type: application/vnd.ms-excel');
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment;filename=2688'.date('mdHi').'.xlsx');
@@ -270,6 +273,6 @@ for ($m = $beg_date; $m <= $end_date;  $m = strtotime(date('Y-m-01', $m).'+1 mon
 
     $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
     //$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-    ob_clean();
+
     $objWriter->save('php://output');
     exit;

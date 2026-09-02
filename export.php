@@ -174,11 +174,15 @@ foreach ($timetable as $key => $table_data) {
     }
 }
 
+    // 把前面所有不需要的輸出清掉
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     //header('Content-Type: application/vnd.ms-word');
     header('Content-Type:application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     header('Content-Disposition: attachment;filename=功課表.docx');
     header('Cache-Control: max-age=0');
     $objWriter = IOFactory::createWriter($PHPWord, 'Word2007');
-    ob_clean();
+
     $objWriter->save('php://output');
     exit;

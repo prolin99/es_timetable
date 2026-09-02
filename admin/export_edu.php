@@ -186,6 +186,10 @@ $s = $data['info']['semester'];
             }
     }
 
+    // 把前面所有不需要的輸出清掉
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
   //header('Content-Type: application/vnd.ms-excel');
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment;filename=teacher_all'.date('mdHi').'.xlsx');
@@ -196,6 +200,6 @@ $s = $data['info']['semester'];
     //因為有分頁 並使用  VLOOKUP ，所以指定以下，否則無法產生檔案。
     $objWriter->setPreCalculateFormulas(false);
     //$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-    ob_clean();
+
     $objWriter->save('php://output');
     exit;
