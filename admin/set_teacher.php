@@ -16,12 +16,15 @@ include_once "../function.php";
 //取得參數
 
 //加入新任教師，以逗號做分隔
-if ($_POST['new_teacher']) {
-    $myts = &MyTextSanitizer::getInstance();
+if (!empty($_POST['new_teacher'])) {
+    $myts = MyTextSanitizer::getInstance();
 
     $kmo = preg_split('/[,]/', $xoopsDB->escape($_POST['new_teacher']));
     foreach ($kmo as $k => $v) {
         $kmo_o = trim($v);
+        if ($kmo_o === '') {
+            continue;
+        }
         $sql = ' INSERT INTO   '.$xoopsDB->prefix('es_timetable_teacher').
                 ' (`name` )  '.
                 "  VALUES  ( '$kmo_o' )   ";
@@ -30,17 +33,15 @@ if ($_POST['new_teacher']) {
 }
 
 //清除 不在的教師名冊
-if ($_POST['del_hide_key']=='del_all'){
-    echo 'del' ;
+if (($_POST['del_hide_key'] ?? '') === 'del_all') {
     $sql = ' delete   from    '.$xoopsDB->prefix('es_timetable_teacher').
                 ' where hide = 1   ';
     $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-
 }
 
 sync_teacher($DEF_SET['teacher_group']);
 //姓名重
-$data['error'] .= ckeck_teacher_name_double() ;
+$data['error'] = ckeck_teacher_name_double();
 
 
 /*-----------執行動作判斷區----------*/

@@ -1,274 +1,245 @@
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap-responsive.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/css/xoops_adm.css" />
-<link rel="stylesheet" href="<{$xoops_url}>/modules/tadtools/jquery/themes/base/jquery-ui.css">
-<script src="<{$xoops_url}>/modules/tadtools/jquery/ui/jquery-ui.js"></script>
-<style>
-.groupbox {
- 
-    border: 1px dotted gray;
-    background-color: #EEE;
+<div class="container-fluid es-timetable-wrap">
+    <h2 class="h4 mb-3">
+        <{$data.n_y|default:''|escape:'html'}> 學年度第 <{$data.n_s|default:''|escape:'html'}> 學期指定教室與超鐘點
+    </h2>
 
-}
-.show_hit {
+    <div id="room_status" class="visually-hidden" role="status" aria-live="polite"></div>
 
-    color: #777;
+    <div class="row g-3">
+        <div class="col-12 col-lg-9" id="table_div">
+            <div class="card bg-light mb-3">
+                <div class="card-body py-2">
+                    <form action="set_room.php" method="post" class="row g-3 align-items-center">
+                        <div class="col-12 col-md-5">
+                            <div class="input-group input-group-sm">
+                                <label for="teacher_id" class="input-group-text fw-bold">教師</label>
+                                <{html_options name="teacher_id" id="teacher_id" options=$data.teacher_list selected=$data.teacher_sel|default:'' onchange="this.form.submit();" class="form-select"}>
+                                <button type="submit" class="btn btn-primary">查詢</button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <div class="input-group input-group-sm">
+                                <label for="over_id" class="input-group-text fw-bold">經費</label>
+                                <{html_options name="over_id" id="over_id" options=$DEF_SET.es_tt_over_list2 selected=$data.over_id|default:1 class="form-select"}>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
-}
-.teacher_set {
- 
-    border: 1px dotted gray;
+            <{if $data.error|default:''}>
+                <div class="alert alert-danger" role="alert">
+                    <strong>重複或錯誤：</strong><br>
+                    <{$data.error}>
+                </div>
+            <{/if}>
 
-.text-grey {
-  color: red;
-opacity:0.5;
-  filter:alpha(opacity=50); /* For IE8 and earlier */  
-} 
-}
-</style>
- 
- <h3><{$data.n_y}> 學年度<{$data.n_s}> 學期</h3>
-  
-      <div class="row-fluid" > <!-- box1 -->
-
-     
-
-      <div class="span9" id="table_div">
-      	<div class="row-fluid" >
-      	<div class='span6'>
-          <form action="set_room.php"  method="post">
-      	教師：<{html_options name=teacher_id id=teacher_id  options=$data.teacher_list  selected=$data.teacher_sel  onchange="submit();"  class="span4" }> 
-    
-       經費：<{html_options name=over_id id=over_id  options=$DEF_SET.es_tt_over_list2    selected=$data.over_id    class="span4" }> 
-
-        </form>
-      	</div>
- 
-
-      <div class='span6'>
-        <{if ($data.error)}>
-          <div class="alert alert-error">
-          重複或錯誤:<br />
-          <{$data.error}>
-          </div>
-        <{/if}>        
-      </div>
-      	</div>
-
-      <table class="table table-bordered">
-      <tr>
-      <td class="span1">節</td>
-      <{section name=di  start=1  loop=$DEF_SET.days_sm  step=1  }>
-      <td ><{$DEF_SET.week[$smarty.section.di.index]}></td>
-      <{/section }>
-      </tr>      
-      <{section name=si  start=1  loop=$DEF_SET.sects_sm    step=1  }>
-      <tr>
-      <td class="span1"><{$DEF_SET.sects_cht_list[$smarty.section.si.index]}></td>
-      <{section name=di  start=1  loop=$DEF_SET.days_sm    step=1  }>
-      <td class="span2">
-
-      	<div class="groupbox span12" data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" style="background:#EEE;">
-          <{assign var="cell_tab" value=$tab[$smarty.section.di.index][$smarty.section.si.index]}>
-          <{foreach  from=$cell_tab  key=w item=cell_data  }>
-   
-            <{if ($cell_data.class_id) }>  
-                <{if  ($w==0) }>
-                  <span  >
-                <{/if}>            
-                <{if  ($w==1) }>
-                  <span class="label label-warning" >單週-
-                <{/if}>
-                <{if  ($w==2) }>
-                  <span class="label label-important" >雙週-
-                <{/if}>    
-
-                <{$data.class_list_c[$cell_data.class_id]}><br />
-                <{$cell_data.subject_name}> </span><br />
-                <{*       同時多班                *}>
-                <{if  ($cell_data.other)  }>(同節:<{$cell_data.other }>) <br /><{/if}>
-                <input id="<{$cell_data.course_id}>" value="<{$cell_data.room}>" class="span8 text_edit" title="設定教室，移開後自動存入" type="text">
-                 <{if  ($cell_data.c_kind) }>
-                    <span class="plus" id="plus_<{$cell_data.course_id}>"  id_num="<{$cell_data.course_id}>" data='<{$cell_data.c_kind}>'><i   class='icon-plus-sign' title='鐘點費'> </i><{$cell_data.c_kind}></span>
-                 <{else}>
-                    <span class="plus"  id="plus_<{$cell_data.course_id}>"  id_num="<{$cell_data.course_id}>"  data='0'><i   class="icon-minus" title='非超鐘點'> </i></span>
-                 <{/if}>
-                 <br />
-
-
-                    
-             <{/if}>
-             <div class="room_chk span12" id="room_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"><i class="icon-tag" title="教室已用"></i></div>
-          <{/foreach}>
-          <{if  (! $cell_tab) }>
-          <br /><br /><br />
-          <{/if}>
+            <div class="table-responsive">
+                <table class="table table-bordered es-timetable-table">
+                    <caption class="visually-hidden">
+                        <{$data.n_y|default:''|escape:'html'}> 學年度第 <{$data.n_s|default:''|escape:'html'}> 學期教師教室與超鐘點設定表
+                    </caption>
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">節次</th>
+                            <{section name=di start=1 loop=$DEF_SET.days_sm step=1}>
+                                <th scope="col"><{$DEF_SET.week[$smarty.section.di.index]|default:''|escape:'html'}></th>
+                            <{/section}>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <{section name=si start=1 loop=$DEF_SET.sects_sm step=1}>
+                            <tr>
+                                <th scope="row"><{$DEF_SET.sects_cht_list[$smarty.section.si.index]|default:''|escape:'html'}></th>
+                                <{section name=di start=1 loop=$DEF_SET.days_sm step=1}>
+                                    <td style="width: 16%;">
+                                        <div class="groupbox"
+                                             data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                             id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>">
+                                            <{assign var="cell_tab" value=$tab[$smarty.section.di.index][$smarty.section.si.index]|default:[]}>
+                                            <{foreach from=$cell_tab key=w item=cell_data}>
+                                                <{if $cell_data.class_id|default:''}>
+                                                    <div class="mb-2">
+                                                        <{if $w == 1}>
+                                                            <span class="badge es-tt-badge-odd me-1">單週</span>
+                                                        <{elseif $w == 2}>
+                                                            <span class="badge es-tt-badge-even me-1">雙週</span>
+                                                        <{/if}>
+                                                        <span class="fw-bold"><{$data.class_list_c[$cell_data.class_id]|default:$cell_data.class_id|escape:'html'}></span><br>
+                                                        <span><{$cell_data.subject_name|default:''|escape:'html'}></span>
+                                                        <{if $cell_data.other|default:''}>
+                                                            <br><span class="small text-body-secondary">(同節：<{$cell_data.other|escape:'html'}>)</span>
+                                                        <{/if}>
+                                                        <div class="input-group input-group-sm mt-1">
+                                                            <input id="<{$cell_data.course_id|intval}>"
+                                                                   value="<{$cell_data.room|default:''|escape:'html'}>"
+                                                                   class="form-control text_edit"
+                                                                   aria-label="<{$DEF_SET.week[$smarty.section.di.index]|default:''|escape:'html'}> <{$DEF_SET.sects_cht_list[$smarty.section.si.index]|default:''|escape:'html'}> 教室名稱"
+                                                                   title="設定教室，移開後自動存入"
+                                                                   placeholder="教室"
+                                                                   type="text">
+                                                            <{if $cell_data.c_kind|default:0}>
+                                                                <button type="button"
+                                                                        class="btn btn-warning text-dark plus"
+                                                                        id="plus_<{$cell_data.course_id|intval}>"
+                                                                        id_num="<{$cell_data.course_id|intval}>"
+                                                                        data="<{$cell_data.c_kind|intval}>"
+                                                                        aria-pressed="true"
+                                                                        aria-label="鐘點費類別 <{$cell_data.c_kind|intval}>，點此取消"
+                                                                        title="鐘點費">
+                                                                    <i class="fa fa-plus-circle" aria-hidden="true"></i> <{$cell_data.c_kind|intval}>
+                                                                </button>
+                                                            <{else}>
+                                                                <button type="button"
+                                                                        class="btn btn-outline-secondary plus"
+                                                                        id="plus_<{$cell_data.course_id|intval}>"
+                                                                        id_num="<{$cell_data.course_id|intval}>"
+                                                                        data="0"
+                                                                        aria-pressed="false"
+                                                                        aria-label="非超鐘點，點此設為超鐘點"
+                                                                        title="非超鐘點">
+                                                                    <i class="fa fa-minus-circle" aria-hidden="true"></i>
+                                                                </button>
+                                                            <{/if}>
+                                                        </div>
+                                                    </div>
+                                                <{/if}>
+                                            <{/foreach}>
+                                            <div class="room_chk" id="room_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>">
+                                                <i class="fa fa-tag" aria-hidden="true"></i> 教室已用
+                                            </div>
+                                        </div>
+                                    </td>
+                                <{/section}>
+                            </tr>
+                        <{/section}>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-      </td>
-      <{/section }>
-      </tr>
-      <{/section }>
-      </table>
-
-
-      </div>      <!-- table_div end-->
-
-
-      <div class="span2" id="show">
-        <!-- 右方各教室已存記錄-->
-        查看教室使用狀況：
-        <{foreach  from=$room_list  key=i item=room  }>
-        <{if $i>0}>
-          <button class="btn btn-primary show_room" id="room_<{$i}>"  id_num="<{$i}>" data='<{$room }>'><{$room}></button>
-        <{/if}>
-        <{/foreach}>
-      </div>
-
+        <div class="col-12 col-lg-3" id="show">
+            <div class="card">
+                <div class="card-header fw-bold py-2">查看教室使用狀況</div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="教室列表">
+                        <{foreach from=$room_list|default:[] key=i item=room}>
+                            <{if $i > 0}>
+                                <button type="button"
+                                        class="btn btn-outline-primary btn-sm show_room"
+                                        id="room_btn_<{$i|intval}>"
+                                        id_num="<{$i|intval}>"
+                                        data="<{$room|escape:'html'}>">
+                                    <{$room|escape:'html'}>
+                                </button>
+                            <{/if}>
+                        <{/foreach}>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <div class="alert alert-info mt-3" role="region" aria-label="教室與超鐘點說明">
+        <span class="badge text-bg-info text-dark mb-2">說明</span>
+        <ul class="mb-0">
+            <li>科任教室才需設定教室位置，可做出該科任教室的課表。</li>
+            <li>點選圖示 <i class="fa fa-minus-circle" aria-hidden="true"></i> 可指定為鐘點費 <i class="fa fa-plus-circle" aria-hidden="true"></i>，後方數字為經費類別，方便列印簽到表。</li>
+        </ul>
     </div>
+</div>
 
-
-      </div><!-- box1 end-->
-
-
-      <div class="alert alert-info">
-        <p>
-            <span class="label label-info">說明</span><br />
-            科任教室才需設定教室位置，可做出該科任教室的課表。<br />
-            點選圖示：<i   class="icon-minus" title='非超鐘點'> </i>，可以指定為鐘點費<i   class='icon-plus-sign' title='鐘點費'> </i>後方數字為經費類別。方便列印簽到表。<br />
- 
-        </p>  
-      </div> 
-      
-
-
-<SCRIPT type="text/javascript">
-
+<script>
 $(function () {
-	//第一次進入要列出班級課表
-  $(".room_chk").hide() ;
+    $('.room_chk').hide();
+
+    // 修改教室
+    $('.text_edit').on('change', function () {
+        var v_id = $(this).attr('id');
+        var edit_text = $(this).val();
+        save_teacher_room('edit', v_id, edit_text);
+    });
 });
 
-//修改科目
-$(function() {
-  $(".text_edit").change(function(){
-    var v_id = $( this ).attr('id') ;
-    var edit_text = $( this ).val();
-    //alert(v_id) ;
-    save_teacher_room( 'edit' ,v_id ,  edit_text ) ;
-  });
-});
+// 查看教室使用狀況
+$(document).on('click', '.show_room', function () {
+    $('.room_chk').hide();
+    $('.show_room').removeClass('btn-primary').addClass('btn-outline-primary');
+    $(this).removeClass('btn-outline-primary').addClass('btn-primary');
 
-
-//教室改變------------------------------------
-$(document).on("click", ".show_room", function(){
-  $(".room_chk").hide() ;
-  var v_id = $( this ).attr('id_num') ;
-
-  if (v_id>0) {
-    ajax_get_table('room' , v_id ) ;
-  }
-
-});
-
-//顯示出已排課表內容
-function tab_sect_show( do_mode ,  teacher_tab) {
-  for (d = 1;d<=<{$DEF_SET.days}>;d++) {
-    for (s =1 ; s<=<{$DEF_SET.sects}> ; s++) {
-      if (teacher_tab[d][s]['room'] == '1') {
-        $('#room_' + d+ '_'+s).show()  ;
-      }
+    var v_id = $(this).attr('id_num');
+    var roomName = $(this).text().trim();
+    if (v_id > 0) {
+        ajax_get_table('room', v_id, roomName);
     }
-  }
-}
-/*
-function tab_sect_show( do_mode ,  teacher_tab) {
+});
 
-
-	for (d = 1;d<=<{$DEF_SET.days}>;d++) {
-		for (s =1 ; s<=<{$DEF_SET.sects}> ; s++) {
-      //alert(d + s) ;
-			//還原灰色
-			$('#sect_' + d+ '_'+s).attr('style','background:#EEE;' ) ;
-
-
-      if (teacher_tab[d][s]['room'] == '1') {
-
-        //alert(d+ '-'+ s  ) ;
-  			//其它班的課
-      	$('#sect_' + d+ '_'+s).attr('style','background:#FAAF9F;' ) ;
-      }
-
+function tab_sect_show(do_mode, teacher_tab, roomName) {
+    for (var d = 1; d <= <{$DEF_SET.days|intval}>; d++) {
+        for (var s = 1; s <= <{$DEF_SET.sects|intval}>; s++) {
+            if (teacher_tab && teacher_tab[d] && teacher_tab[d][s] && teacher_tab[d][s].room == '1') {
+                $('#room_' + d + '_' + s).show();
+            }
+        }
     }
-  }
-}
-*/
-//讀取課表內容(教師 / 班級)
-var ajax_get_table=function( do_mode ,tid  ){
-
-//記錄
-  var URLs="ajax_get_timetable_room.php" ;
-  //alert("ajax_get_timetable_room.php") ;
-
-  $.ajax({
-      url: URLs,
-      type:"GET",
-      dataType:'json', //接收資料格式
-  data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode},
-      success: function(data){
-        //alert(data) ;
-        //var json_obj = jQuery.parseJSON(data) ;
-        var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
-
-        tab_sect_show( do_mode ,json_obj ) ;
-      },
-
-       error:function(xhr, ajaxOptions, thrownError){
-          alert('error:' + xhr.status);
-          alert(thrownError);
-       }
-  })
+    if (roomName) {
+        $('#room_status').text('已顯示教室「' + roomName + '」的使用節次');
+    }
 }
 
-//超時鐘點
-  $(document).on("click", ".plus", function(){
-      var div_id = $(this).attr("id")  ;
-      var id_num = $(this).attr("id_num")  ;
-      var in_plus = $(this).attr("data")  ;
-      var  kind = $('#over_id').val() ;
-      //alert(kind) ;
-
-      
-      if (in_plus=='0') {
-         $('#' + div_id).html( "<i   class='icon-plus-sign' title='鐘點費'></i>" + kind) ;
-         $('#' + div_id).attr("data", kind) ;       
-      }else {
-        $('#' + div_id).html( "<i   class='icon-minus' title='非超鐘點'></i>") ;
-        $('#' + div_id).attr("data","0") ;   
-        kind=0 ;     
-
-      }
-      save_teacher_room( 'plus' , id_num ,  kind ) ;
-   });  
-
- //寫入 
- function save_teacher_room(do_mode ,tid , sdata )  {
+var ajax_get_table = function (do_mode, tid, roomName) {
     $.ajax({
-    url: 'ajax_set_teacher_room.php',
-    type: 'GET',
-    data: {do: do_mode , id:tid  , setdata :sdata    },
-  })
-  .done(function(data) {
-    console.log("success");
-    //alert(data) ;
-  })
-  .fail(function() {
-    console.log("error");
-    
-  })
-  .always(function() {
-    console.log("complete");
-  });
-  } 
-</script> 
+        url: 'ajax_get_timetable_room.php',
+        type: 'GET',
+        dataType: 'json',
+        data: { year: <{$data.n_y|intval}>, semester: <{$data.n_s|intval}>, id: tid, do: do_mode },
+        success: function (data) {
+            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            tab_sect_show(do_mode, json_obj, roomName);
+        },
+        error: function (xhr) {
+            $('#room_status').text('載入教室使用狀況失敗（狀態碼：' + xhr.status + '）');
+        }
+    });
+};
+
+// 超時鐘點切換
+$(document).on('click', '.plus', function () {
+    var $btn = $(this);
+    var id_num = $btn.attr('id_num');
+    var in_plus = $btn.attr('data');
+    var kind = $('#over_id').val();
+
+    if (in_plus === '0') {
+        $btn.removeClass('btn-outline-secondary').addClass('btn-warning text-dark')
+            .html('<i class="fa fa-plus-circle" aria-hidden="true"></i> ' + kind)
+            .attr('data', kind)
+            .attr('aria-pressed', 'true')
+            .attr('aria-label', '鐘點費類別 ' + kind + '，點此取消');
+        $('#room_status').text('已設為超鐘點類別 ' + kind);
+    } else {
+        $btn.removeClass('btn-warning text-dark').addClass('btn-outline-secondary')
+            .html('<i class="fa fa-minus-circle" aria-hidden="true"></i>')
+            .attr('data', '0')
+            .attr('aria-pressed', 'false')
+            .attr('aria-label', '非超鐘點，點此設為超鐘點');
+        kind = 0;
+        $('#room_status').text('已取消超鐘點設定');
+    }
+    save_teacher_room('plus', id_num, kind);
+});
+
+function save_teacher_room(do_mode, tid, sdata) {
+    $.ajax({
+        url: 'ajax_set_teacher_room.php',
+        type: 'GET',
+        data: { do: do_mode, id: tid, setdata: sdata }
+    })
+    .done(function () {
+        $('#room_status').text('已儲存教室或鐘點設定');
+    })
+    .fail(function () {
+        $('#room_status').text('儲存失敗');
+    });
+}
+</script>

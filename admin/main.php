@@ -13,23 +13,25 @@ include_once "../function.php";
 
 //設定
 
-if ($_POST['do_key']) {
+if (($_POST['do_key'] ?? '') === '設定') {
+    $class_teacher_input = isset($_POST['class_teacher_input']) ? intval($_POST['class_teacher_input']) : 0;
+    $open_year = $xoopsDB->escape((string) ($_POST['OpenYear'] ?? ''));
+    $open_semester = $xoopsDB->escape((string) ($_POST['OpenSemester'] ?? ''));
+    $fontsize = intval($_POST['Fontsize'] ?? 14);
 
-    $sql=  " update   " . $xoopsDB->prefix("config") ." set conf_value='{$_POST['class_teacher_input']}' where conf_name='es_tt_class_input' ; "  ;
-	$result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
+    $sql = " update " . $xoopsDB->prefix("config") . " set conf_value='{$class_teacher_input}' where conf_name='es_tt_class_input' ; ";
+    $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error());
 
-    $sql =  " update   " . $xoopsDB->prefix("config") ." set conf_value='{$_POST['OpenYear']}' where conf_name='es_tt_sm__OpenYear' ; "  ;
-	$result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
+    $sql = " update " . $xoopsDB->prefix("config") . " set conf_value='{$open_year}' where conf_name='es_tt_sm__OpenYear' ; ";
+    $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error());
 
-    $sql =  " update   " . $xoopsDB->prefix("config") ." set conf_value='{$_POST['OpenSemester']}' where conf_name='es_tt_sm__OpenSemester' ; "  ;
-	$result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
+    $sql = " update " . $xoopsDB->prefix("config") . " set conf_value='{$open_semester}' where conf_name='es_tt_sm__OpenSemester' ; ";
+    $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error());
 
-    $sql =  " update   " . $xoopsDB->prefix("config") ." set conf_value='{$_POST['Fontsize']}' where conf_name='es_tt_fontsize' ; "  ;
-	$result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
-    //echo $sql;
+    $sql = " update " . $xoopsDB->prefix("config") . " set conf_value='{$fontsize}' where conf_name='es_tt_fontsize' ; ";
+    $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error());
 
-    redirect_header($_SERVER['PHP_SELF']) ;
-
+    redirect_header($_SERVER['PHP_SELF'], 1, '設定已更新');
 }
 /*-----------function區--------------*/
 
@@ -43,31 +45,30 @@ $data['info'] = get_timetable_info(true);
 $data['school_class_num'] = get_class_num();
 
 //刪除舊學期
-if ($_POST['act_clear_old'] == '刪除舊學期') {
+if (($_POST['act_clear_old'] ?? '') === '刪除舊學期') {
     $sql = ' DELETE  FROM  '.$xoopsDB->prefix('es_timetable')." where school_year < '{$data['info']['year']}'   ";
-    //echo $sql ;
     $result = $xoopsDB->query($sql) or die($sql.'<br>'.$xoopsDB->error());
     $data['info'] = get_timetable_info(true);
 }
 
 //清空本學期
-if ($_POST['act_clear'] == '刪除') {
+if (($_POST['act_clear'] ?? '') === '刪除') {
     $sql = ' DELETE  FROM  '.$xoopsDB->prefix('es_timetable')." where school_year= '{$data['info']['year']}'  and  semester= '{$data['info']['semester']}' ";
-    //echo $sql ;
     $result = $xoopsDB->query($sql) or die($sql.'<br>'.$xoopsDB->error());
     $data['info'] = get_timetable_info(true);
 }
 
 //複製
-if (($_POST['year'] > $data['info']['year']) or  (($_POST['year'] == $data['info']['year']) and ($_POST['semester'] > $data['info']['semester']))) {
+$post_year = intval($_POST['year'] ?? 0);
+$post_semester = intval($_POST['semester'] ?? 0);
+if (($post_year > intval($data['info']['year'] ?? 0)) or (($post_year === intval($data['info']['year'] ?? 0)) and ($post_semester > intval($data['info']['semester'] ?? 0)))) {
     $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable')." where school_year= '{$data['info']['year']}'  and  semester= '{$data['info']['semester']}'     order by class_id,day,sector ";
-    //echo $sql ;
     $result = $xoopsDB->query($sql) or die($sql.'<br>'.$xoopsDB->error());
     while ($row = $xoopsDB->fetchArray($result)) {
         $class_id = $row['class_id'];
         $sql2 = ' INSERT INTO   '.$xoopsDB->prefix('es_timetable').
                 ' (`school_year`, `semester`, `class_id`, `teacher`,`day` , sector ,ss_id,room )  '.
-                "  VALUES  ( '{$_POST['year']}' , '{$_POST['semester']}','{$row['class_id']}' ,'{$row['teacher']}' ,'{$row['day']}','{$row['sector']}' , '{$row['ss_id']}' , '{$row['room']}' )   ";
+                "  VALUES  ( '{$post_year}' , '{$post_semester}','{$row['class_id']}' ,'{$row['teacher']}' ,'{$row['day']}','{$row['sector']}' , '{$row['ss_id']}' , '{$row['room']}' )   ";
         $result2 = $xoopsDB->queryF($sql2) or die($sql.'<br>'.$xoopsDB->error());
     }
 
@@ -84,11 +85,13 @@ $data['end_date'] = date('Y-m-d', $next_m);
 //check double
 
 //  嚴格模式做檢查
-if ($data['info']['year'] and  $data['info']['semester'])
- $data['error'] = check_timetable_double($data['info']['year'], $data['info']['semester']);
+$data['error'] = '';
+if (!empty($data['info']['year']) and !empty($data['info']['semester'])) {
+    $data['error'] = check_timetable_double($data['info']['year'], $data['info']['semester']);
+}
 
 //姓名重
-$data['error'] .= ckeck_teacher_name_double() ;
+$data['error'] .= ckeck_teacher_name_double();
 //echo $data['error'];
 
 /*-----------秀出結果區--------------*/

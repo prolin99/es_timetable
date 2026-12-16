@@ -58,13 +58,16 @@ $data['subject_name'] = $subject_name;
 */
 
 //取得可設定的科目
+$subject_name = [];
 $y = substr($data['my_class_id'], 0, -2);
 $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable_subject_year')." where grade='$y'  order by subject_id ";
 
 $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
 while ($row = $xoopsDB->fetchArray($result)) {
     $id = $row['subject_id'];
-    $subject_name[$id] = $all_subject_name[$id];
+    if (isset($all_subject_name[$id])) {
+        $subject_name[$id] = $all_subject_name[$id];
+    }
 }
 
 $data['subject_name'] = $subject_name;
@@ -79,7 +82,8 @@ $data['class_teacher'] = get_class_teacher_list();
 $data['my_table'] = get_ones_timetable('teacher', $data['n_y'], $data['n_s'], $data['my_teacher_id']);
 
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu));
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
 

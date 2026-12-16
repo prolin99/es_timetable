@@ -1,372 +1,369 @@
-
-<{$toolbar}>
+<{$toolbar|default:''}>
 <link rel="stylesheet" href="<{$xoops_url}>/modules/tadtools/jquery/themes/base/jquery-ui.css">
 <script src="<{$xoops_url}>/modules/tadtools/jquery/ui/jquery-ui.js"></script>
-<style>
-.groupbox {
 
-    border: 1px dotted gray;
-    background-color: #EEE;
+<div class="container-fluid es-timetable-wrap">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h4 mb-0">
+            <{$data.n_y|default:''|escape:'html'}> 學年度第 <{$data.n_s|default:''|escape:'html'}> 學期
+            <{$data.class_list_c[$data.my_class_id]|default:''|escape:'html'}> 功課表
+        </h2>
+        <a class="btn btn-primary" href="export.php?class_id=<{$data.my_class_id|default:''|escape:'url'}>">
+            <i class="fa fa-download" aria-hidden="true"></i> 下載課表
+        </a>
+    </div>
 
-}
-.nobox {
-    border: 1px dotted gray;
-    background-color: #AAA;
-}
+    <div id="tt_live_msg" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="tt_error" class="alert alert-danger d-none" role="alert"></div>
 
-.bgsubj {
-    background-color: #5cb85c;
-}
-
-</style>
-
- <div class="row" >
-      <div class="col-md-8" >
- <h3><{$data.n_y}> 學年度<{$data.n_s}> 學期   <{$data.class_list_c[$data.my_class_id]}>功課表 </h3>
- 	</div>
- 	<div class="col-md-3" >
- 	<a class="btn btn-info" href="export.php?class_id=<{$data.my_class_id}>">下載課表</a>
- 	</div>
- </div>
-
-      <div class="row" > <!-- box1 -->
-
-      <div class="col-md-2" > <!-- left  -->
-
-        <div id="kmo_div" class="row" >
-        <!--  科目 -->
-      	<{foreach  key=s_key item=subject    from= $data.subject_name }>
-      		   <span class="col-md-auto  subj" data_ref="subj_<{$s_key}>_<{$subject}>"  >
-                     <label  id="subj_<{$s_key}>" title='<{$subject}>' name_title='<{$subject}>' class="bgsubj badge badge-success bg-success">
-      		                 <{$subject}>
-                    </label>
-                </span>
-      	<{/foreach }>
-      	</div>
-
-      </div> <!--left end-->
-
-      <div class="col-md-10" id="table_div">  <!--               table                          -->
-
-
-      	<div class="row" >
-      		<span id="sub_count" class="col-12 col-12" ></span>
-      	</div>
-
-      <table class="table table-bordered">
-      <tr>
-      <th scope="col">節</th>
-
-
-      <{section name=di  start=1  loop=$DEF_SET.days_sm  step=1  }>
-      <th scope="col"><{$DEF_SET.week[$smarty.section.di.index]}></th>
-      <{/section }>
-      </tr>
-      <{section name=si  start=1  loop=$DEF_SET.sects_sm    step=1  }>
-      <tr>
-      <td ><{$DEF_SET.sects_cht_list[$smarty.section.si.index]}></td>
-      <{section name=di  start=1  loop=$DEF_SET.days_sm    step=1  }>
-      <td >
-      <{assign var="cell_showed"  value=0 }>
-
-      <{assign var="cell_tab" value=$data.my_table[$smarty.section.di.index][$smarty.section.si.index]}>
-      <{foreach  from=$cell_tab  key=w item=cell_data  }>
-
-          <{if ($cell_data.self_lock or (($cell_data.class_id) and ($cell_data.class_id <> $data.my_class_id)) ) }>  <{*有課且不同班*}>
-            <{assign var="cell_showed"  value=1 }>
-            <div class="nobox" data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" style="background:#AAA;" title='課表鎖住，不可排入'>
+    <div class="row g-3">
+        <div class="col-12 col-lg-2">
+            <div class="card">
+                <div class="card-header fw-bold">科目清單</div>
+                <div class="card-body p-2">
+                    <p class="small text-body-secondary mb-2">點選科目後，再點選右側節次排入。</p>
+                    <div id="kmo_div" class="d-flex flex-wrap gap-2" role="group" aria-label="可排課科目清單">
+                        <{foreach key=s_key item=subject from=$data.subject_name|default:[]}>
+                            <button type="button"
+                                    id="subj_<{$s_key|intval}>"
+                                    class="btn btn-success btn-sm es-tt-chip subj subj-select-btn"
+                                    data-ref="subj_<{$s_key|intval}>_<{$subject|escape:'html'}>"
+                                    data_ref="subj_<{$s_key|intval}>_<{$subject|escape:'html'}>"
+                                    aria-pressed="false"
+                                    title="拖拉或點選 <{$subject|escape:'html'}>">
+                                <{$subject|escape:'html'}>
+                            </button>
+                        <{/foreach}>
+                    </div>
+                </div>
             </div>
-              <{if $w==1}>單週-<{/if}>
-              <{if $w==2}>雙週-<{/if}>
-            <{$data.class_list_c[$cell_data.class_id]}>_<{$cell_data.subject_name}>
-          <{/if}>
-       <{/foreach}>
-       <{if ($cell_showed==0) }>  <{* 自已的課 *}>
-            <div class="groupbox " data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>" style="background:#EEE;">
-            </div>
-       <{/if}>
-       </td>
-      <{/section }>
-      </tr>
-      <{/section }>
-      </table>
+        </div>
 
-
-      </div>      <!-- table_div end-->
-
-
-      </div><!-- box1 end-->
-
-      <div class="row">
-
-            <span class="badge badge-info bg-info">說明</span>
-            <div class="col-10">
-           拖拉左方的科目到節次中，新增課程，科任課無法更動。<br/>
-           先排好的科目，可以拖拉到其它節次中。<br/>
-           級任無法排單雙週課表，只有管理員才可以排單雙週課表。<br/>
+        <div class="col-12 col-lg-10" id="table_div">
+            <div class="alert alert-info py-2 mb-3" role="status" aria-live="polite">
+                <strong>已排節數統計：</strong><span id="sub_count">載入中...</span>
             </div>
 
-      </div>
+            <div class="table-responsive">
+                <table class="table table-bordered es-timetable-table">
+                    <caption class="visually-hidden">
+                        <{$data.n_y|default:''|escape:'html'}> 學年度第 <{$data.n_s|default:''|escape:'html'}> 學期級任排課表
+                    </caption>
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">節次</th>
+                            <{section name=di start=1 loop=$DEF_SET.days_sm step=1}>
+                                <th scope="col"><{$DEF_SET.week[$smarty.section.di.index]|default:''|escape:'html'}></th>
+                            <{/section}>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <{section name=si start=1 loop=$DEF_SET.sects_sm step=1}>
+                            <tr>
+                                <th scope="row"><{$DEF_SET.sects_cht_list[$smarty.section.si.index]|default:''|escape:'html'}></th>
+                                <{section name=di start=1 loop=$DEF_SET.days_sm step=1}>
+                                    <td>
+                                        <{assign var="cell_showed" value=0}>
+                                        <{assign var="cell_tab" value=$data.my_table[$smarty.section.di.index][$smarty.section.si.index]|default:[]}>
+                                        <{foreach from=$cell_tab key=w item=cell_data}>
+                                            <{if ($cell_data.self_lock|default:false) or (($cell_data.class_id|default:0) and ($cell_data.class_id != $data.my_class_id))}>
+                                                <{assign var="cell_showed" value=1}>
+                                                <div class="nobox"
+                                                     data-ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                                     data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                                     id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                                     title="課表鎖住，不可排入">
+                                                    <span class="badge text-bg-secondary mb-1">已鎖定</span><br>
+                                                    <{if $w == 1}><span class="badge es-tt-badge-odd me-1">單週</span><{/if}>
+                                                    <{if $w == 2}><span class="badge es-tt-badge-even me-1">雙週</span><{/if}>
+                                                    <{$data.class_list_c[$cell_data.class_id]|default:''|escape:'html'}>_<{$cell_data.subject_name|default:''|escape:'html'}>
+                                                </div>
+                                            <{/if}>
+                                        <{/foreach}>
+                                        <{if $cell_showed == 0}>
+                                            <div class="groupbox"
+                                                 tabindex="0"
+                                                 role="button"
+                                                 aria-label="<{$DEF_SET.week[$smarty.section.di.index]|default:''|escape:'html'}> <{$DEF_SET.sects_cht_list[$smarty.section.si.index]|default:''|escape:'html'}> 排課格"
+                                                 data-ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                                 data_ref="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>"
+                                                 id="sect_<{$smarty.section.di.index}>_<{$smarty.section.si.index}>">
+                                            </div>
+                                        <{/if}>
+                                    </td>
+                                <{/section}>
+                            </tr>
+                        <{/section}>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-<SCRIPT type="text/javascript">
-var zindex=1000 ;
-//可拖拉
-$(function () {
+    <div class="alert alert-info mt-3" role="region" aria-label="排課操作說明">
+        <span class="badge text-bg-info mb-2">說明</span>
+        <ul class="mb-0">
+            <li>先點選左方科目再點選節次，即可新增課程；科任課(教學組排課)無法更動。</li>
+            <li>已排好的科目可拖拉到其他節次，或點選科目旁的刪除按鈕移除。</li>
+            <li>級任無法排單雙週課表，只有管理員才可以排單雙週課表。</li>
+        </ul>
+    </div>
+</div>
 
-        $(".subj").draggable({
-                revert: "valid",
-                start: function(event, ui) { $(this).css("z-index", zindex++ ); } ,
-                drag: function (event, ui) {
+<script>
+var zindex = 1000;
+var selectedSubjectData = '';
 
-                }
-        });
+var now_teacher_array = [];
+now_teacher_array[1] = <{$data.my_teacher_id|intval}>;
+now_teacher_array[2] = '<{$data.my_name|default:""|escape:"javascript"}>';
 
-        $(".groupbox").droppable({
-                drop: function (event, ui) {
-                	var sect = $(this).attr("data_ref")  ;
-                	if (sect) {	//科任時為空值
-                    	var user_data = ui.draggable.attr('data_ref') ;
-                    	var old_sect = ui.draggable.attr('old_sect') ;
-                      //alert('aaaa') ;
-                    	sect_show(sect , user_data , now_teacher_array , old_sect) ;
-                    }
+var now_teacher_ref = 'tea_<{$data.my_teacher_id|intval}>_<{$data.my_name|default:""|escape:"javascript"}>';
+var subject_name = [];
+var subject_count = [];
 
+var subject_list_array = {};
+<{foreach key=s_key item=subject from=$data.subject_name|default:[]}>
+    subject_list_array[<{$s_key|intval}>] = '<{$subject|escape:"javascript"}>';
+<{/foreach}>
 
-                }
+function esEscapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
-        });
+function announceLive(msg) {
+    $('#tt_live_msg').text(msg);
+}
 
-
-});
-//指定教師
-var now_teacher_array =[] ;
-now_teacher_array[1]= <{$data.my_teacher_id}> ;
-now_teacher_array[2]= '<{$data.my_name}>' ;
-
-var now_teacher_ref='tea_<{$data.my_teacher_id}>_<{$data.my_name}>' ;
-//目前班級排課科目統計
-var subject_name =[] ;
-var subject_count =[] ;
-
-//科目
-var subject_list_array = [] ;
-      	<{foreach  key=s_key item=subject    from= $data.subject_name }>
-    subject_list_array[<{$s_key}>]='<{$subject}>'
-      	<{/foreach }>
-
-
+function initDraggableSubjects() {
+    $('.subj').draggable({
+        revert: 'valid',
+        start: function () {
+            $(this).css('z-index', zindex++);
+        }
+    });
+}
 
 $(function () {
-	//第一次進入要列出班級課表
-    class_change() ;
+    initDraggableSubjects();
 
+    $('.groupbox').droppable({
+        drop: function (event, ui) {
+            var sect = $(this).attr('data_ref');
+            if (sect) {
+                var user_data = ui.draggable.attr('data_ref');
+                var old_sect = ui.draggable.attr('old_sect');
+                sect_show(sect, user_data, now_teacher_array, old_sect);
+            }
+        }
+    });
 
+    // 鍵盤與點擊無障礙排課模式：選取科目
+    $(document).on('click', '.subj-select-btn', function () {
+        var dataRef = $(this).attr('data_ref');
+        if (selectedSubjectData === dataRef) {
+            selectedSubjectData = '';
+            $(this).removeClass('is-selected').attr('aria-pressed', 'false');
+            $('.groupbox').removeClass('es-tt-drop-ready');
+            announceLive('已取消選取科目');
+        } else {
+            selectedSubjectData = dataRef;
+            $('.subj-select-btn').removeClass('is-selected').attr('aria-pressed', 'false');
+            $(this).addClass('is-selected').attr('aria-pressed', 'true');
+            $('.groupbox').each(function () {
+                if ($(this).attr('data_ref')) {
+                    $(this).addClass('es-tt-drop-ready');
+                }
+            });
+            announceLive('已選取科目：' + $(this).text().trim() + '，請選擇目標節次');
+        }
+    });
+
+    // 鍵盤與點擊排入節次
+    $(document).on('click keydown', '.groupbox', function (e) {
+        if ($(e.target).closest('.btn-remove-subj').length) {
+            return;
+        }
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+            return;
+        }
+        if (selectedSubjectData) {
+            var sect = $(this).attr('data_ref');
+            if (sect) {
+                e.preventDefault();
+                sect_show(sect, selectedSubjectData, now_teacher_array, undefined);
+            }
+        }
+    });
+
+    class_change();
 });
 
+// 顯示出已排課表內容
+function teacher_sect_show(do_mode, teacher_tab) {
+    for (var d = 1; d <= <{$DEF_SET.days|intval}>; d++) {
+        for (var s = 1; s <= <{$DEF_SET.sects|intval}>; s++) {
+            var sectt = 'sect_' + d + '_' + s;
+            $('#' + sectt).html('');
 
-//顯示出已排課表內容
-function teacher_sect_show(do_mode , teacher_tab) {
+            var sect_str = '';
+            var sect_str2 = '';
 
+            for (var w = 0; w <= 2; w++) {
+                var item = teacher_tab && teacher_tab[d] && teacher_tab[d][s] ? teacher_tab[d][s][w] : null;
+                if (item && parseInt(item.ss_id, 10) > 0) {
+                    var subjName = esEscapeHtml(item.subject_name);
+                    var teacherName = esEscapeHtml(item.teacher_name);
+                    var roomName = esEscapeHtml(item.room);
+                    var ssId = parseInt(item.ss_id, 10);
 
-  	//班級
-	for (d = 1;d<=<{$DEF_SET.days}>;d++) {
-		for (s =1 ; s<=<{$DEF_SET.sects}> ; s++) {
-			var sectt = 'sect_'+ d +'_'+ s ;
-			$('#' + sectt).html('<br/><br/>') ;
-
-                   var sect_str='' ;
-                   var sect_str2='' ;
-
-                   for (w= 0 ; w<=2;w++)  {
-        			if (teacher_tab[d][s][w]['ss_id'] > 0){
-        				if (teacher_tab[d][s][w]['teacher'] ==	<{$data.my_teacher_id}>) {
-        				  //級任
-                  if (w==0 )
-                    //教學組排課保護
-                    if (teacher_tab[d][s][w]['self_lock']){
-                      sect_str += '<span  class="badge badge-success bg-success" >'+teacher_tab[d][s][w]['subject_name']+
-                      '</span><br /><br />' ;
-
-                    }else{
-                      sect_str += '<span id="subj_' + teacher_tab[d][s][w]['ss_id'] +'" data_ref="subj_'+teacher_tab[d][s][w]['ss_id'] +'_'+ teacher_tab[d][s][w]['subject_name'] +'" class="bgsubj badge badge-success bg-success subj" old_sect="'+ sectt + '">'+teacher_tab[d][s][w]['subject_name']+
-                      '<span class="fa fa-remove" aria-hidden="true"   data_ref="'+ sectt + '" data_ref_sub="'+ teacher_tab[d][s][w]['ss_id'] + '" title="刪除"></span>  </span><br /><br />' ;
+                    if (parseInt(item.teacher, 10) === <{$data.my_teacher_id|intval}>) {
+                        if (w === 0) {
+                            if (item.self_lock) {
+                                sect_str += '<div class="mb-1"><span class="badge text-bg-success">' + subjName + '</span></div>';
+                            } else {
+                                sect_str += '<div class="mb-1"><span id="subj_' + ssId + '_' + sectt + '" data_ref="subj_' + ssId + '_' + subjName + '" class="badge text-bg-success es-tt-chip subj" old_sect="' + sectt + '">' +
+                                    subjName +
+                                    '<button type="button" class="es-tt-remove-btn btn-remove-subj" data_ref="' + sectt + '" data_ref_sub="' + ssId + '" aria-label="刪除 ' + subjName + '" title="刪除">' +
+                                    '<i class="fa fa-times" aria-hidden="true"></i></button></span></div>';
+                            }
+                        } else if (w === 1) {
+                            sect_str += '<div class="mb-1"><span class="badge es-tt-badge-odd" title="單雙週級任不可自行修改">單週-' + subjName + '</span></div>';
+                        } else if (w === 2) {
+                            sect_str += '<div class="mb-1"><span class="badge es-tt-badge-even" title="單雙週級任不可自行修改">雙週-' + subjName + '</span></div>';
+                        }
+                        $('#' + sectt).html(sect_str);
+                        if (w > 0) {
+                            $('#' + sectt).attr('data_ref', '').removeAttr('tabindex').removeAttr('role');
+                        }
+                    } else {
+                        var weekPrefix = (w === 1) ? '單週-' : ((w === 2) ? '雙週-' : '');
+                        var badgeCls = (w === 0) ? 'text-bg-secondary' : ((w === 1) ? 'es-tt-badge-odd' : 'es-tt-badge-even');
+                        sect_str2 += '<div class="mb-1">' +
+                            '<span class="badge ' + badgeCls + '" title="科任不可自行修改">' + weekPrefix + subjName + '</span><br>' +
+                            '<span class="badge text-bg-info text-dark mt-1">' + teacherName + '</span>' +
+                            (roomName ? '<br><span class="badge text-bg-secondary mt-1">' + roomName + '</span>' : '') +
+                            '</div>';
+                        $('#' + sectt).html(sect_str2);
+                        $('#' + sectt).attr('data_ref', '').removeAttr('tabindex').removeAttr('role');
                     }
 
-                  if (w==1)
-                            sect_str += '<span  class="label label"  title="單雙週級任不可自行修改" >單週-'+teacher_tab[d][s][w]['subject_name']+'</span><br /><br />' ;
-                  if (w==2)
-                            sect_str += '<span  class="badge badge-warning bg-warning"  title="單雙週級任不可自行修改" >雙週-'+teacher_tab[d][s][w]['subject_name']+'</span><br /><br />' ;
-  $('#' + sectt).html( sect_str ) ;
-                    if (w>0)
-                      $('#' + sectt).attr("data_ref" ,'') ;     //單雙週情形下時去除此值
-        				}else {
-        				  //科任	不可放入
-                                    if (w==0)
-                                        sect_str2 +='<span class="badge badge-default bg-secondary"  title="科任不可自行修改">'+teacher_tab[d][s][w]['subject_name']+'</span><br/><span class="badge badge-info bg-info ">'+ teacher_tab[d][s][w]['teacher_name']+'</span><br/><span class="badge badge-default bg-secondary">'+teacher_tab[d][s][w]['room']+'</span> ' ;
-                                     if (w==1)
-                                        sect_str2 +='<span class="badge badge-warning bg-warning"  title="科任不可自行修改">單週-'+teacher_tab[d][s][w]['subject_name']+'</span><br/><span class="badge badge-info bg-info ">'+ teacher_tab[d][s][w]['teacher_name']+'</span><br/><span class="badge badge-default bg-secondary">'+teacher_tab[d][s][w]['room']+'</span> ' ;
-                                     if (w==2)
-                                        sect_str2 +='<span class="badge badge-warning bg-warning"  title="科任不可自行修改">雙週-'+teacher_tab[d][s][w]['subject_name']+'</span><br/><span class="badge badge-info bg-info ">'+ teacher_tab[d][s][w]['teacher_name']+'</span><br/><span class="badge badge-default bg-secondary">'+teacher_tab[d][s][w]['room']+'</span> ' ;
+                    subject_count[ssId] = (subject_count[ssId] || 0) + (w > 0 ? 0.5 : 1);
+                }
+            }
+        }
+    }
 
-        				  $('#' + sectt).html( sect_str2 ) ;
-        				  $('#' + sectt).attr("data_ref" ,'') ;     //科任時去除此值
-        				}
-        	                     if (w>0)
-         				   subject_count[teacher_tab[d][s][w]['ss_id']]  = subject_count[teacher_tab[d][s][w]['ss_id']]  +0.5 ;
-                                  else
-                                     subject_count[teacher_tab[d][s][w]['ss_id']]  = subject_count[teacher_tab[d][s][w]['ss_id']]  +1 ;
-
-        			}	//ss_id
-              	} //w0 ~2
-		}
-	}
-
-        $(".subj").draggable({
-                revert: "valid",
-                start: function(event, ui) { $(this).css("z-index", zindex++ ); } ,
-        });
-
-	//顯示科目的已排節數
- 	show_subject_count() ;
-
-
-
+    initDraggableSubjects();
+    show_subject_count();
 }
 
-//換班級
 function class_change() {
-	//陣列初始值
-  	for (i = 1;i<=50;i++) {
-
-  		subject_count[i]=0 ;
-  	}
-
-	//現在班級
-	var class_id = <{$data.my_class_id}> ;
-
-	//秀出是否已有課的記號
-	ajax_get_table('class' , class_id) ;
-
-
-
+    for (var i = 1; i <= 50; i++) {
+        subject_count[i] = 0;
+    }
+    var class_id = <{$data.my_class_id|intval}>;
+    ajax_get_table('class', class_id);
 }
-
 
 function show_subject_count() {
-	//顯示出各科排課節數
-	var smsg='' ;
-	for (i = 1;i<=50;i++) {
-		if (subject_count[i]>0 )
-			smsg = smsg + subject_list_array[i] + ':' + subject_count[i] + ',' ;
-	}
-
-
-
-	$('#sub_count').text(  smsg) ;
+    var parts = [];
+    for (var i = 1; i <= 50; i++) {
+        if (subject_count[i] > 0 && subject_list_array[i]) {
+            parts.push(subject_list_array[i] + '：' + subject_count[i] + ' 節');
+        }
+    }
+    $('#sub_count').text(parts.length ? parts.join('、') : '尚無已排課程');
 }
 
-//讀取課表內容(教師 / 班級)
- var ajax_get_table=function( do_mode ,tid ){
+var ajax_get_table = function (do_mode, tid) {
+    $('#tt_error').addClass('d-none').text('');
+    $.ajax({
+        url: 'ajax_get_timetable.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            year: <{$data.n_y|intval}>,
+            semester: <{$data.n_s|intval}>,
+            id: tid,
+            do: do_mode
+        },
+        success: function (data) {
+            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            teacher_sect_show(do_mode, json_obj);
+        },
+        error: function (xhr) {
+            $('#tt_error').removeClass('d-none').text('課表載入失敗（狀態碼：' + xhr.status + '）');
+        }
+    });
+};
 
-      	  //記錄
-            var URLs="ajax_get_timetable.php" ;
+// 排課，放入科目
+function sect_show(sect, subject_data, now_teacher, old_sect) {
+    var splits = subject_data.split('_');
+    if (splits[0] === 'subj') {
+        var room = $('#room').val() || '';
+        var ssId = parseInt(splits[1], 10);
+        var subjName = esEscapeHtml(splits[2]);
 
+        if (old_sect === undefined) {
+            subject_count[ssId] = (subject_count[ssId] || 0) + 1;
+            show_subject_count();
+        }
 
-            $.ajax({
-                url: URLs,
-                type:"GET",
-                dataType:'json', //接收資料格式
-				data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode },
-                success: function(data){
-                  //  alert(data);
-                  //var json_obj = jQuery.parseJSON(data) ;
-                  var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+        $('#' + sect).html(
+            '<div class="mb-1"><span id="subj_' + ssId + '_' + sect + '" data_ref="' + esEscapeHtml(subject_data) +
+            '" class="badge text-bg-success es-tt-chip subj" old_sect="' + sect + '">' + subjName +
+            '<button type="button" class="es-tt-remove-btn btn-remove-subj" data_ref="' + sect + '" data_ref_sub="' + ssId +
+            '" aria-label="刪除 ' + subjName + '" title="刪除"><i class="fa fa-times" aria-hidden="true"></i></button></span></div>'
+        );
 
-
-                  teacher_sect_show( do_mode ,json_obj ) ;
-                },
-
-                 error:function(xhr, ajaxOptions, thrownError){
-                    alert('error:' + xhr.status);
-                    alert(thrownError);
-                 }
-           })
- }
-
- //排課，放入科目
-function sect_show(sect , subject_data , now_teacher ,old_sect) {
-
-
-		var splits = subject_data.split('_') ;
-		if (splits[0]=='subj') {
-			var room = $('#room').val() ;
-
-			//外加的科目，非移動的
-			if (old_sect == undefined ) {
-		    	 //科目節數 +1
-    			 subject_count[splits[1]] = subject_count[splits[1]] + 1  ;
-    			 show_subject_count() ;
-    		       }
-			$('#' + sect).html('<span id="' + subject_data +'" data_ref="' + subject_data +
-                            '" class="bgsubj badge badge-success bg-success subj" old_sect="'+sect+'" >'+splits[2]+
-                            '<span class="fa fa-remove" aria-hidden="true"  data_ref="'+sect+'" data_ref_sub="'+ splits[1] + '"  title="刪除"></span></span><br /><br /> ') ;
-
-		$(".subj").draggable({
-                revert: "valid",
-                start: function(event, ui) { $(this).css("z-index", zindex++ ); } ,
-                drag: function (event, ui) {
-
-              }
-        	});
-        	ajax_time_table('del' , old_sect , '' , now_teacher_ref , '') ;
-
-			ajax_time_table('add' , sect , subject_data , now_teacher_ref , room ) ;
-        	//清空格子
-    		$('#' + old_sect).html('<br/><br/>') ;
-		}
-
-
+        initDraggableSubjects();
+        if (old_sect !== undefined) {
+            ajax_time_table('del', old_sect, '', now_teacher_ref, '');
+            $('#' + old_sect).html('');
+        }
+        ajax_time_table('add', sect, subject_data, now_teacher_ref, room);
+        announceLive('已排入科目：' + splits[2]);
+    }
 }
 
+// 消除科目
+$(document).on('click', '.btn-remove-subj', function (e) {
+    e.stopPropagation();
+    var mark_id = $(this).attr('data_ref');
+    var ss_id = parseInt($(this).attr('data_ref_sub'), 10);
+    $('#' + mark_id).html('');
+    subject_count[ss_id] = Math.max(0, (subject_count[ss_id] || 0) - 1);
+    show_subject_count();
+    ajax_time_table('del', mark_id, '', now_teacher_ref, '');
+    announceLive('已刪除該節科目');
+});
 
-    //消除 ----------------------------------------------------------------------------------
-  $(document).on("click", ".fa-remove", function(){
-
-    var mark_id = $(this).attr("data_ref")  ;
-    var ss_id = $(this).attr("data_ref_sub")  ;
-    //清空格子
-    $('#' + mark_id).html('<br/><br/>') ;
-    //科目節數 -1
-    subject_count[ss_id] = subject_count[ss_id] -1 ;
-    show_subject_count() ;
- 	ajax_time_table('del' , mark_id , '' , now_teacher_ref , '') ;
-
-
-  });
-
- //增刪課表 動作
- var ajax_time_table=function( do_mode ,sect_num , subject_data , user ,room_place ){
-
-      	  //記錄
-            var URLs="ajax_set_timetable.php" ;
-            var class_id = <{$data.my_class_id}> ;
-
-
-            $.ajax({
-                url: URLs,
-                type:"GET",
-                dataType:'text',
-				data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,class_id:class_id , sect:sect_num, subject:subject_data , teacher:user, room:room_place , do:do_mode },
-                success: function(data){
-                    //alert(data);
-
-                },
-
-                 error:function(xhr, ajaxOptions, thrownError){
-                    alert('error:' + xhr.status);
-                    alert(thrownError);
-                 }
-           })
- }
-
+var ajax_time_table = function (do_mode, sect_num, subject_data, user, room_place) {
+    var class_id = <{$data.my_class_id|intval}>;
+    $.ajax({
+        url: 'ajax_set_timetable.php',
+        type: 'GET',
+        dataType: 'text',
+        data: {
+            year: <{$data.n_y|intval}>,
+            semester: <{$data.n_s|intval}>,
+            class_id: class_id,
+            sect: sect_num,
+            subject: subject_data,
+            teacher: user,
+            room: room_place,
+            do: do_mode
+        },
+        error: function (xhr) {
+            $('#tt_error').removeClass('d-none').text('課表儲存失敗（狀態碼：' + xhr.status + '）');
+        }
+    });
+};
 </script>

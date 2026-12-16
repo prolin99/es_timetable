@@ -1,0 +1,181 @@
+@charset "UTF-8";
+
+/* es_timetable Bootstrap 5 & WCAG 2.1 AA Stylesheet */
+
+.es-timetable-wrap {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.es-timetable-wrap :focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.es-timetable-table th,
+.es-timetable-table td {
+    vertical-align: top;
+}
+
+.es-timetable-table th[scope="col"] {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.es-timetable-table th[scope="row"] {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.es-tt-time {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.es-tt-cell {
+    min-height: 5rem;
+    padding: 0.375rem;
+}
+
+.es-tt-cell-weekd {
+    min-height: 7rem;
+}
+
+/* 科任教師科目名稱（高對比深紅，符合 WCAG 2.1 AA >= 4.5:1） */
+.es-tt-subject-specialist {
+    color: #b02a37;
+    font-weight: 600;
+}
+
+.es-tt-subject-homeroom {
+    color: #212529;
+    font-weight: 600;
+}
+
+/* 排課區域格子 */
+.groupbox {
+    min-height: 4.5rem;
+    padding: 0.375rem;
+    border: 1px dashed #6c757d;
+    border-radius: 0.25rem;
+    background-color: #f8f9fa;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.groupbox:focus-visible,
+.groupbox.es-tt-drop-ready {
+    border: 2px solid #0d6efd;
+    background-color: #e7f1ff;
+}
+
+.groupbox.es-tt-cell-other-class {
+    background-color: #fff3cd;
+    border-color: #997404;
+}
+
+.groupbox.es-tt-cell-same-class {
+    background-color: #d1e7dd;
+    border-color: #0f5132;
+}
+
+.groupbox.es-tt-cell-multi-class {
+    background-color: #ffe69c;
+    border-color: #664d03;
+}
+
+.nobox {
+    min-height: 3.5rem;
+    padding: 0.375rem;
+    border: 1px solid #6c757d;
+    border-radius: 0.25rem;
+    background-color: #e9ecef;
+    color: #212529;
+}
+
+.show_hit {
+    color: #495057;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.teacher_set {
+    min-height: 2.375rem;
+    padding: 0.375rem 0.75rem;
+    border: 2px dashed #198754;
+    border-radius: 0.375rem;
+    background-color: #d1e7dd;
+    color: #0f5132;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* 可拖拉與鍵盤點選之教師 / 科目膠囊 */
+.es-tt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: grab;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    user-select: none;
+}
+
+.es-tt-chip:active {
+    cursor: grabbing;
+}
+
+.es-tt-chip.is-selected {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* 格子內刪除按鈕 */
+.es-tt-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0 0.25rem;
+    margin-left: 0.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 0.25rem;
+    background: rgba(0, 0, 0, 0.2);
+    color: #ffffff;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.es-tt-remove-btn:hover,
+.es-tt-remove-btn:focus-visible {
+    background: #842029;
+    color: #ffffff;
+}
+
+/* 高對比單雙週標記 */
+.es-tt-badge-odd {
+    background-color: #055160;
+    color: #ffffff;
+}
+
+.es-tt-badge-even {
+    background-color: #664d03;
+    color: #ffffff;
+}
+
+.room_chk {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #842029;
+    font-weight: 600;
+}
+
+/* 單雙週小字 */
+.weekd {
+    font-size: 0.875rem;
+}

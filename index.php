@@ -40,14 +40,13 @@ $data['teacher_list'] = get_table_teacher_list($DEF_SET['teacher_group']);
 $data['class_teacher'] = get_class_teacher_list();
 
 //有指定班級
-if ($_GET['class_id']) {
-    $data['select_class_id'] = intval($_GET['class_id']);
-}
+$data['select_class_id'] = isset($_GET['class_id']) ? intval($_GET['class_id']) : 0;
 
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu));
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
-$xoopsTpl->assign('isUser', $xoopsUser);
+$xoopsTpl->assign('isUser', is_object($xoopsUser));
 
 include_once XOOPS_ROOT_PATH.'/footer.php';

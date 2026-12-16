@@ -27,12 +27,17 @@ $data['class_list_c'] = get_timetable_class_list_c('long');
 //檢查目前的課表
 $data['info'] = get_timetable_info(true);
 
-if (($_GET['year'] > $data['info']['year']) or  (($_GET['year'] == $data['info']['year']) and ($_GET['semester'] >= $data['info']['semester']))) {
-    $n_year = $_GET['year'];
-    $n_semester = $_GET['semester'];
+$get_year = intval($_GET['year'] ?? 0);
+$get_semester = intval($_GET['semester'] ?? 0);
+$info_year = intval($data['info']['year'] ?? 0);
+$info_semester = intval($data['info']['semester'] ?? 0);
+
+if (($get_year > $info_year) or (($get_year === $info_year) and ($get_semester >= $info_semester) and $get_year > 0)) {
+    $n_year = $get_year;
+    $n_semester = $get_semester;
 } else {
-    $n_year = $data['info']['year'];
-    $n_semester = $data['info']['semester'];
+    $n_year = $info_year;
+    $n_semester = $info_semester;
 }
 
 if (($n_year == 0) or  ($n_semester == 0)) {
@@ -61,15 +66,15 @@ $data['subject_name'] = get_subject_list() ;
 $data['teacher_list'] = get_table_teacher_list();
  //var_dump($data['teacher_list'] ) ;
 
- if (intval($_POST['teacher_id'])) {
-     $data['teacher_sel'] = intval($_POST['teacher_id']);
- } elseif (intval($_GET['teacher_id'])) {
+if (intval($_POST['teacher_id'] ?? 0)) {
+    $data['teacher_sel'] = intval($_POST['teacher_id']);
+} elseif (intval($_GET['teacher_id'] ?? 0)) {
     $data['teacher_sel'] = intval($_GET['teacher_id']);
 } else {
-    $data['teacher_sel'] = key($data['teacher_list'] ?? []) ;
+    $data['teacher_sel'] = key($data['teacher_list'] ?? []) ?: 0;
 }
 
-if (intval($_POST['over_id'])) {
+if (intval($_POST['over_id'] ?? 0)) {
     $data['over_id'] = intval($_POST['over_id']);
 } else {
     $data['over_id'] = 1;
@@ -88,6 +93,7 @@ $room_list = get_class_room_list($n_year, $n_semester);
 //var_dump($data_room); 
 /*-----------秀出結果區--------------*/
 
+$data_room = [];
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('data_room', $data_room);
 $xoopsTpl->assign('room_list', $room_list);

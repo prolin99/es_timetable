@@ -1,150 +1,248 @@
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap-responsive.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/css/xoops_adm.css" />
-<script language='javascript' type='text/javascript' src='<{$xoops_url}>/modules/tadtools/My97DatePicker/WdatePicker.js'></script>
+<script src="<{$xoops_url}>/modules/tadtools/My97DatePicker/WdatePicker.js"></script>
 
-<{if ($data.error)}>
-<div class="alert alert-error">
-  重複或錯誤:<br />
-<{$data.error}>
-</div>
-<{/if}>
-
-<{if $data.info.year }>
-<div class="row-fluid" >
-      	<form action="main.php" enctype="multipart/form-data" method="post">
-      	<span class="span6" ><h2>目前課表<{$data.info.year}>學年度  第<{$data.info.semester}>學期</h2></span>
-      	<span class="span6" ><a class="btn btn-success" href="ed_timetable.php">開始編輯</a>
-      	<button type="submit" name='act_clear'  value='刪除'  class="btn btn-danger" onclick='return confirm("真的要清空本學期課表，重新排課?")' >清空本學期</button>
-        <button type="submit" name='act_clear_old'  value='刪除舊學期'  class="btn btn-danger" onclick='return confirm("刪除舊資料，只保存本學年課表資料?")' >刪除舊學期</button>
-      	</span>
-      	</form>
-</div>
-
-
-    <form action="main.php" enctype="multipart/form-data" method="post">
-        <fieldset>
-        <legend>參數設定</legend>
-        <label class="checkbox">
-          <input type="checkbox"  name="class_teacher_input" value="1" <{if $DEF_SET.input }>checked<{/if}>> 開放級任排課
-        </label>
-        匯出 word 課表，文字大小點數(14):
-        <input type="text"  name="Fontsize"  title="文字大小" value="<{$DEF_SET.es_tt_fontsize}>" ><br />
-        開放讀取課表年度：
-        <input type="text"  name="OpenYear" placeholder="學年度如108" class="span2" title="學年度" value="<{$DEF_SET.es_tt_showYear}>">
-        學期：<input type="text"  name="OpenSemester" placeholder="學期 (1 or 2)" class="span2" title="1 或 2" value="<{$DEF_SET.es_tt_showSemester}>">
-        <button type="submit" name="do_key" class="btn btn-primary" title='設定開放讀取、級任排課' value='設定'>設定</button>
-    </fieldset>
-    </form>
-
-	<a class="btn btn-info" href="export.php?mode=class_id">班級總表匯出</a>
-	<a class="btn btn-info" href="export.php?mode=teacher">教師個別課表匯出</a>
-	<a class="btn btn-info" href="export.php?mode=room">專科教室課表匯出</a><br /><br />
-
-	<a class="btn btn-inverse" href="export_excel.php?mode=teacher" title='匯出 Excel 格式'>教師總表匯出</a>
-    <a class="btn btn-inverse" href="export_excel_v.php?mode=teacher" title='匯出 Excel 格式'>教師總表直式匯出</a>
-    <a class="btn btn-inverse" href="export_excel_cv.php?mode=class_id" title='匯出 Excel 格式'>班級總表匯出</a>
-    <a class="btn btn-inverse" href="export_subject.php">班級配課表匯出</a>
-    <a class="btn btn-inverse" href="export_edu.php" title='身份證、特殊班年級等要自行修正'>教育部課表匯出</a>
-    <a class="btn btn-inverse" href="export_teacher_class.php">教師任課班級清冊</a>
-  <br /><br />
-
-    <form action="export_sign.php" enctype="multipart/form-data" method="post">
-    <fieldset>
-    <legend  >簽到名冊</legend>
-    <span class="span2"><input type='text'  onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"  name='beg_date'  class='span2'   value="<{$data.beg_date}>" placeholder="指定開始日期" title="指定開始日期"> </span>
-     ~
-    <input type='text'  onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"  name='end_date'  class='span2'   value="<{$data.end_date}>" placeholder="指定結束日期"
-    title="指定結束日期" >
-    <button type="submit" name="do_2688"  value='2688' class="btn btn-success" title='任課教師指定身份類別，如2688、節數代課'>外聘教師簽到表</button>
-    依經費：<{html_options name=over_id id=over_id  options=$DEF_SET.es_tt_over_list    class="span2" title="列印經費總類" }>
-    <button type="submit" name="do_plus"  value='plus' title='如校內教師超鐘點、特別經費減課' class="btn btn-primary">校內依經費減課簽到表</button><br/>
-
-    <{if $DEF_SET.es_tt_week_D}>
-    <div class="row-fluid" >
-    <span class="span2" title='一週的開始為星期一'>開始日該周為：</span>
-    <span class="span1"><label  title='開始日在單週'><input type="radio" name="week_m" value="1" checked >單週 </label> </span>
-    <span class="span1"><label title='開始日在雙週'><input type="radio" name="week_m" value="2">雙週</label> </span><br/>
-    </div>
+<div class="container-fluid es-timetable-wrap">
+    <{if $data.error|default:''}>
+        <div class="alert alert-danger" role="alert">
+            <strong>重複或錯誤：</strong><br>
+            <{$data.error}>
+        </div>
     <{/if}>
 
-     <div class="row-fluid" >
-        <a href="../../tad_cal/" target="_blank">本校行事曆</a>學期假日（有放假、補假字元）：
-
-        <{foreach  key=t_key item=title    from= $data.holiday }>
-             <span   ><label  title='<{$title}>'  class="label label-info">
-             <{$t_key}></label></span>
-        <{/foreach }>
+    <{if $data.info.year|default:0}>
+        <div class="card mb-3">
+            <div class="card-body">
+                <form action="main.php" enctype="multipart/form-data" method="post" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h4 mb-0">
+                        目前課表：<{$data.info.year|escape:'html'}> 學年度 第 <{$data.info.semester|escape:'html'}> 學期
+                    </h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-success" href="ed_timetable.php">
+                            <i class="fa fa-edit" aria-hidden="true"></i> 開始編輯
+                        </a>
+                        <button type="submit" name="act_clear" value="刪除" class="btn btn-danger"
+                                onclick="return confirm('真的要清空本學期課表，重新排課?')">
+                            <i class="fa fa-trash" aria-hidden="true"></i> 清空本學期
+                        </button>
+                        <button type="submit" name="act_clear_old" value="刪除舊學期" class="btn btn-outline-danger"
+                                onclick="return confirm('刪除舊資料，只保存本學年課表資料?')">
+                            <i class="fa fa-history" aria-hidden="true"></i> 刪除舊學期
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </fieldset>
-    </form>
 
+        <div class="card mb-3">
+            <div class="card-header fw-bold">參數設定</div>
+            <div class="card-body">
+                <form action="main.php" enctype="multipart/form-data" method="post">
+                    <fieldset>
+                        <legend class="visually-hidden">參數設定</legend>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="class_teacher_input" name="class_teacher_input" value="1" <{if $DEF_SET.input|default:false}>checked<{/if}>>
+                            <label class="form-check-label" for="class_teacher_input">開放級任排課</label>
+                        </div>
 
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-4">
+                                <label for="Fontsize" class="form-label">匯出 Word 課表文字大小點數（預設 14）</label>
+                                <input type="number" id="Fontsize" name="Fontsize" class="form-control" min="8" max="36"
+                                       value="<{$DEF_SET.es_tt_fontsize|default:'14'|escape:'html'}>">
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="OpenYear" class="form-label">開放讀取課表學年度</label>
+                                <input type="text" id="OpenYear" name="OpenYear" class="form-control" placeholder="如 113"
+                                       value="<{$DEF_SET.es_tt_showYear|default:''|escape:'html'}>">
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <label for="OpenSemester" class="form-label">開放讀取學期（1 或 2）</label>
+                                <input type="text" id="OpenSemester" name="OpenSemester" class="form-control" placeholder="1 或 2"
+                                       value="<{$DEF_SET.es_tt_showSemester|default:''|escape:'html'}>">
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <button type="submit" name="do_key" class="btn btn-primary w-100" value="設定">儲存設定</button>
+                            </div>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
 
-    <form action="main.php" enctype="multipart/form-data" method="post">
-    <fieldset>
-    <legend>複製成新學期</legend>
-    <input type="text" name="year" placeholder="新學年度(如 105 )" class="span2"><input type="text"  name="semester" placeholder="新學期 (1 or 2)" class="span2" title="1 或 2">
-    <button type="submit" name="do_key" class="btn btn-warning" title='按此鍵複製為學期'>複製</button>
-    </fieldset>
+        <div class="card mb-3">
+            <div class="card-header fw-bold">課表匯出</div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Word 課表匯出">
+                    <a class="btn btn-primary" href="export.php?mode=class_id">班級總表匯出 (Word)</a>
+                    <a class="btn btn-primary" href="export.php?mode=teacher">教師個別課表匯出 (Word)</a>
+                    <a class="btn btn-primary" href="export.php?mode=room">專科教室課表匯出 (Word)</a>
+                </div>
+                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Excel 與教育部格式匯出">
+                    <a class="btn btn-dark" href="export_excel.php?mode=teacher" title="匯出 Excel 格式">教師總表匯出 (Excel)</a>
+                    <a class="btn btn-dark" href="export_excel_v.php?mode=teacher" title="匯出 Excel 格式">教師總表直式匯出 (Excel)</a>
+                    <a class="btn btn-dark" href="export_excel_cv.php?mode=class_id" title="匯出 Excel 格式">班級總表匯出 (Excel)</a>
+                    <a class="btn btn-dark" href="export_subject.php">班級配課表匯出</a>
+                    <a class="btn btn-dark" href="export_edu.php" title="身份證、特殊班年級等要自行修正">教育部課表匯出</a>
+                    <a class="btn btn-dark" href="export_teacher_class.php">教師任課班級清冊</a>
+                </div>
+            </div>
+        </div>
 
-    </form>
+        <div class="card mb-3">
+            <div class="card-header fw-bold">簽到名冊</div>
+            <div class="card-body">
+                <form action="export_sign.php" enctype="multipart/form-data" method="post">
+                    <fieldset>
+                        <legend class="visually-hidden">簽到名冊匯出條件</legend>
+                        <div class="row g-3 align-items-end mb-3">
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="beg_date" class="form-label">開始日期</label>
+                                <input type="text" id="beg_date" name="beg_date" class="form-control"
+                                       onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"
+                                       value="<{$data.beg_date|default:''|escape:'html'}>" placeholder="YYYY-MM-DD">
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="end_date" class="form-label">結束日期</label>
+                                <input type="text" id="end_date" name="end_date" class="form-control"
+                                       onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"
+                                       value="<{$data.end_date|default:''|escape:'html'}>" placeholder="YYYY-MM-DD">
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <button type="submit" name="do_2688" value="2688" class="btn btn-success w-100"
+                                        title="任課教師指定身份類別，如 2688、節數代課">
+                                    外聘教師簽到表
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-2">
+                                <label for="over_id" class="form-label">依經費類別</label>
+                                <{html_options name="over_id" id="over_id" options=$DEF_SET.es_tt_over_list class="form-select"}>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-3">
+                                <button type="submit" name="do_plus" value="plus" class="btn btn-primary w-100"
+                                        title="如校內教師超鐘點、特別經費減課">
+                                    校內依經費減課簽到表
+                                </button>
+                            </div>
+                        </div>
 
+                        <{if $DEF_SET.es_tt_week_D|default:false}>
+                            <fieldset class="mb-3">
+                                <legend class="col-form-label fw-bold pt-0">開始日該週為（一週開始為星期一）：</legend>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="week_m" id="week_m_1" value="1" checked>
+                                    <label class="form-check-label" for="week_m_1">單週</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="week_m" id="week_m_2" value="2">
+                                    <label class="form-check-label" for="week_m_2">雙週</label>
+                                </div>
+                            </fieldset>
+                        <{/if}>
 
-<{else}>
-尚未建立課表資料！
-<{/if}>
+                        <div class="small">
+                            <a href="../../tad_cal/" target="_blank" rel="noopener noreferrer">本校行事曆（另開新視窗）</a>
+                            學期假日（含放假、補假字元）：
+                            <{foreach key=t_key item=title from=$data.holiday|default:[]}>
+                                <span class="badge text-bg-info text-dark me-1 mb-1" title="<{$title|escape:'html'}>">
+                                    <{$t_key|escape:'html'}>
+                                </span>
+                            <{/foreach}>
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
 
+        <div class="card mb-3">
+            <div class="card-header fw-bold">複製成新學期</div>
+            <div class="card-body">
+                <form action="main.php" enctype="multipart/form-data" method="post" class="row g-3 align-items-end">
+                    <div class="col-12 col-sm-5 col-md-3">
+                        <label for="copy_year" class="form-label">新學年度（如 114）</label>
+                        <input type="text" id="copy_year" name="year" class="form-control" placeholder="如 114">
+                    </div>
+                    <div class="col-12 col-sm-5 col-md-3">
+                        <label for="copy_semester" class="form-label">新學期（1 或 2）</label>
+                        <input type="text" id="copy_semester" name="semester" class="form-control" placeholder="1 或 2">
+                    </div>
+                    <div class="col-12 col-sm-2 col-md-2">
+                        <button type="submit" name="do_key" value="複製" class="btn btn-warning text-dark w-100">複製</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <{else}>
+        <div class="alert alert-warning" role="status">尚未建立課表資料！</div>
+    <{/if}>
 
+    <div class="card mb-3">
+        <div class="card-header fw-bold">建新學期</div>
+        <div class="card-body">
+            <form action="ed_timetable.php" enctype="multipart/form-data" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-sm-5 col-md-3">
+                    <label for="new_year" class="form-label">學年度（如 114）</label>
+                    <input type="text" id="new_year" name="year" class="form-control" placeholder="如 114">
+                </div>
+                <div class="col-12 col-sm-5 col-md-3">
+                    <label for="new_semester" class="form-label">學期（1 或 2）</label>
+                    <input type="text" id="new_semester" name="semester" class="form-control" placeholder="1 或 2">
+                </div>
+                <div class="col-12 col-sm-2 col-md-2">
+                    <button type="submit" name="do_key" value="建製新學期" class="btn btn-primary w-100">建製新學期</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
+    <div class="card border-danger mb-3">
+        <div class="card-header bg-danger text-white fw-bold">由教育部課表匯入建新學期</div>
+        <div class="card-body">
+            <form action="import_edu.php" enctype="multipart/form-data" method="post">
+                <fieldset>
+                    <legend class="visually-hidden">教育部課表匯入設定</legend>
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <label for="import_year" class="form-label">學年度（如 114）</label>
+                            <input type="text" id="import_year" name="year" class="form-control" placeholder="如 114">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <label for="import_semester" class="form-label">學期（1 或 2）</label>
+                            <input type="text" id="import_semester" name="semester" class="form-control" placeholder="1 或 2">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="edutable" class="form-label">上傳教育部課表 XLSX（Excel 2007+）檔案</label>
+                            <input type="file" id="edutable" name="edutable" class="form-control" accept=".xlsx">
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <button type="submit" name="do_key" value="匯建新學期" class="btn btn-danger w-100">匯建新學期</button>
+                        </div>
+                    </div>
 
-    <form action="ed_timetable.php" enctype="multipart/form-data" method="get">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="sect_remove" name="sect_remove" value="1">
+                        <label class="form-check-label text-danger fw-bold" for="sect_remove">
+                            全部匯入，科目設定、任課教師名冊一併清除重建。
+                        </label>
+                    </div>
 
-    <fieldset>
-        <legend>建新學期</legend>
-    <input type="text" name="year" placeholder="學年度(如 105 )" class="span2"><input type="text"  name="semester" placeholder="學期 (1 or 2)" class="span2" title="1 或 2">
-    <button type="submit" name="do_key" class="btn btn-primary" title='按此鍵建製新學期'>建製新學期</button>
-    </fieldset>
-    </form>
+                    <ol class="small mb-0">
+                        <li>使用匯入功能代表非由本系統建置課表，該學期原有課表將全部清除。</li>
+                        <li>請先確定偏好設定中的教師群組，並在「任課教師」功能確認教師名單完整，否則匯入教師無法與系統帳號關聯，將無法提供級任編修權限；同名者請先調整。</li>
+                        <li>請先整理「科目設定」中的科目及使用年級。比對時會以匯入教育部檔「科目」欄，與「科目設定」中教育部系統第三欄 △ 作比對。</li>
+                        <li>匯入課表會受「教學組排課保護」限制。</li>
+                    </ol>
+                </fieldset>
+            </form>
+        </div>
+    </div>
 
- <div class="alert alert-danger">
-    <form action="import_edu.php" enctype='multipart/form-data' method=post  >
-    <legend>由教育部課表匯入建新學期</legend>
-    <input type="text" name="year" placeholder="學年度(如 109 )" class="span2"><input type="text"  name="semester" placeholder="學期 (1 or 2)" class="span2" title="1 或 2">
-    <p><input type="checkbox" name="sect_remove" >全部匯入，科目設定、任課教師名冊一併清除重建。</p>
-    <label>上傳 教育部課表 XLSX (excel2007)檔案:</label>
-    <input type="file" name="edutable"  accept=".xlsx">
-    <button type="submit" name="do_key" class="btn btn-danger" title='按此鍵建製新學期'>匯建新學期</button>
-    <p>1.使用匯入功能，代表不是由本系統建制的課表，所以該學期課表全部清除。</p>
-    <p>2.先確定偏好中教師群組設定，並在"任課教師"功能是否完整取教師名，否則匯入教師無法和系統註冊人員相關聯，無法提供級任編修權限。另同名者請先調整。</p>
-    <p>3.先整理"科目設定"中的科目及使用年級。比對時會以匯入教育部檔"科目"欄，和"科目設定" 其中的教育部系統第三欄△作比對。</p>
-    <p>4.匯入課表會受"教學組排課保護"限制。</p>
-    </fieldset>
-    </form>
+    <div class="alert alert-info" role="region" aria-label="模組使用說明">
+        <span class="badge text-bg-info text-dark mb-2">說明</span>
+        <ul class="mb-0">
+            <li>教育部課表匯出可產生符合國民中小學教師人力資源網格式之課表，惟部分欄位仍需自行調整（如教師身分證號、本土語言語別、特殊班上課年級等）。</li>
+            <li>外聘教師需在「任課教師」中設定身份類別。</li>
+            <li>校內教師依經費減課，請在指定超鐘點項目中設定減免節次。</li>
+            <li>支援單雙週排課，需在模組偏好設定中啟用。列印簽到名冊單雙週開始日以週一為一週起始日。</li>
+            <li>抓取 tad_cal 行事曆，使用關鍵字（在偏好中設定，如「放假,補假」）並略去當天課表。</li>
+        </ul>
+    </div>
 </div>
-
-
-
-       <div class="alert alert-info">
-        <p>
-            <span class="label label-info">說明</span><br />
-    <ul>
-    <li>
-    教育部課表匯出可以產生符合國民中小學教師人力資源網課表，但有些部份仍需要自行調整。例教師身份證號，本土語言為閩南語或客語等，特殊班如資源班上課年級等。
-    </li>
-    <li>
-    外聘教師需要在任課教師中設定身份類別。
-    </li>
-    <li>
-    校內教師依經費減課，在指定超鐘點項中指定減免的節次。
-    </li>
-    <li>
-    支援單雙週排課，需要在偏好中設定。列印簽到名冊單雙週開始日以週一為一週的啟始日。
-    </li>
-    <li>
-    抓取 tad_cal 行事曆，使用關鍵字(在偏好中設定，如 "放假,補假"  )並略去當天課表。
-    </li>
-    </ul>
-
-        </p>
-      </div>

@@ -11,19 +11,21 @@ include_once "../../mainfile.php";
 include_once "function.php";
 
 //判斷是否對該模組有管理權限
-$isAdmin=false;
-if ($xoopsUser) {
-  $module_id = $xoopsModule->getVar('mid');
-  $isAdmin=$xoopsUser->isAdmin($module_id);
+$isAdmin = false;
+if (isset($xoopsUser) && is_object($xoopsUser)) {
+    $module_id = $xoopsModule->getVar('mid');
+    $isAdmin = $xoopsUser->isAdmin($module_id);
 }
 
-
 $interface_menu['課表查詢'] = 'index.php';
+$interface_icon['課表查詢'] = 'fa-table';
 $interface_menu['教師、教室查詢'] = 'teacher_list.php';
+$interface_icon['教師、教室查詢'] = 'fa-search';
 $interface_menu['級任排課'] = 'class_set.php';
+$interface_icon['級任排課'] = 'fa-calendar-check-o';
 
 //模組後台
-if($isAdmin){
-  $interface_menu[_TAD_TO_ADMIN]="admin/main.php";
-  $interface_icon[_TAD_TO_ADMIN]="fa-chevron-right";
+if ($isAdmin) {
+    $interface_menu[_TAD_TO_ADMIN] = 'admin/main.php';
+    $interface_icon[_TAD_TO_ADMIN] = 'fa-chevron-right';
 }

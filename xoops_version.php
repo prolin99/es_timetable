@@ -27,7 +27,8 @@ $modversion['module_website_name'] = 'prolin';
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'http://www.syps.tn.edu.tw';
 $modversion['author_website_name'] = 'prolin';
-$modversion['min_php'] = 5.2;
+$modversion['min_php'] = 8.3;
+$modversion['min_xoops'] = '2.5.11';
 
 //---啟動後台管理界面選單---//
 $modversion['system_menu'] = 1;//---資料表架構---//

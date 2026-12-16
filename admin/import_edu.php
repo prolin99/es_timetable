@@ -13,10 +13,12 @@ include_once "../function.php";
 //匯入判別
 
 
-if ($_FILES['edutable']['name'] ) {
+$message = '';
+$tab = [];
 
-    if ($_POST['sect_remove']){
-        //echo 'cccc' ;
+if (!empty($_FILES['edutable']['name'])) {
+
+    if (!empty($_POST['sect_remove'])) {
         //清空科目設定
         $sql= "TRUNCATE TABLE   " . $xoopsDB->prefix("es_timetable_subject")  ;
         $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
@@ -24,14 +26,14 @@ if ($_FILES['edutable']['name'] ) {
 
         $sql= "TRUNCATE TABLE   " . $xoopsDB->prefix("es_timetable_subject_year")  ;
         $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
-        $message = "清空舊科目名稱</br>" ;
+        $message = "清空舊科目名稱<br>" ;
 
         $sql= "TRUNCATE TABLE   " . $xoopsDB->prefix("es_timetable_teacher")  ;
         $result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
-        $message .= "清空舊任課教師名冊</br>" ;
+        $message .= "清空舊任課教師名冊<br>" ;
     }
 
-    $file_up = XOOPS_ROOT_PATH."/uploads/" .$_FILES['edutable']['name'] ;
+    $file_up = XOOPS_ROOT_PATH."/uploads/" . basename($_FILES['edutable']['name']);
     copy($_FILES['edutable']['tmp_name'] , $file_up );
 
     $main="開始匯入" . $file_up .'<br>';
@@ -46,7 +48,7 @@ if ($_FILES['edutable']['name'] ) {
     unlink($file_up)  ;
 
     //進行各資料表內容
-    do_import($_POST['year'] , $_POST['semester']) ;
+    do_import(intval($_POST['year'] ?? 0), intval($_POST['semester'] ?? 0)) ;
 }
 
 
@@ -82,11 +84,7 @@ function import_edu_excel($file_up,$ver=2007) {
                 $val = '' ;
             }
 
-			if(!get_magic_quotes_runtime()) {
-				$v[$col]=addSlashes($val);
-			}else{
-				$v[$col]= $val ;
-			}
+			$v[$col] = addslashes((string) $val);
 
 		}
 

@@ -14,8 +14,8 @@ include_once "../function.php";
 
 /*-----------function區--------------*/
 //取得參數
-if ($_GET['do'] = 'del') {
-    $id = $_GET['id'];
+if (($_GET['do'] ?? '') === 'del' && !empty($_GET['id'])) {
+    $id = intval($_GET['id']);
     $sql = ' DELETE FROM '.$xoopsDB->prefix('es_timetable_subject')."    where   subject_id= '$id' ";
     $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
 
@@ -25,12 +25,15 @@ if ($_GET['do'] = 'del') {
 }
 
 //加入新科目，以逗號做分隔
-if ($_POST['new_kmo']) {
-    $myts = &MyTextSanitizer::getInstance();
+if (!empty($_POST['new_kmo'])) {
+    $myts = MyTextSanitizer::getInstance();
 
     $kmo = preg_split('/[,]/', $xoopsDB->escape($_POST['new_kmo']));
     foreach ($kmo as $k => $v) {
         $kmo_o = trim($v);
+        if ($kmo_o === '') {
+            continue;
+        }
         $sql = ' INSERT INTO   '.$xoopsDB->prefix('es_timetable_subject').
                 ' (subject_id ,`subject_name`, `subject_school`, `subject_kind`, `enable` ,subject_scope)  '.
                 "  VALUES  ( 0 , '$kmo_o' , '','subject' ,'1'  ,'' )   ";

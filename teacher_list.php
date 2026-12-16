@@ -12,12 +12,13 @@ $xoopsOption['template_main'] = 'es_timetable_show.tpl';
 
 include_once XOOPS_ROOT_PATH.'/header.php';
 
- if ($xoopsUser) {
-     //是教職員登入，可尋找教師
-     if (in_array($DEF_SET['teacher_group'], $xoopsUser->groups())) {
-         $CanSearchTeacher = true;
-     }
- }
+$CanSearchTeacher = false;
+if (isset($xoopsUser) && is_object($xoopsUser)) {
+    //是教職員登入，可尋找教師
+    if (in_array($DEF_SET['teacher_group'], $xoopsUser->groups())) {
+        $CanSearchTeacher = true;
+    }
+}
 
 /*-----------function區--------------*/
 //取得參數
@@ -44,29 +45,26 @@ $data['teacher_list'] = get_table_teacher_list('hide','byname');
 //教室名稱陣列
 $data['room_list'] = get_class_room_list($n_year, $n_semester);
 
-if (intval($_GET['room_id'])) {
-    $data['room_sel'] = intval($_GET['room_id']);
-} else {
-    $data['room_sel'] = 0;
-}
+$data['room_sel'] = isset($_GET['room_id']) ? intval($_GET['room_id']) : 0;
 
 //教室代碼是否正確
-if (!$data['room_list'][ $data['room_sel']  ]) {
+if (empty($data['room_list'][$data['room_sel']])) {
     $data['room_sel'] = 0;
 }
 
+$data['teacher_sel'] = 0;
 if ($CanSearchTeacher) {
-    if (intval($_GET['teacher_id'])) {
+    if (!empty($_GET['teacher_id']) && intval($_GET['teacher_id']) > 0) {
         $data['teacher_sel'] = intval($_GET['teacher_id']);
     } else {
-        $data['teacher_sel'] = key($data['teacher_list']);
+        $data['teacher_sel'] = key($data['teacher_list'] ?? []) ?: 0;
     }
 }
 
-//echo  $data['teacher_sel']   ;
+$tab = [];
 if ($data['room_sel'] > 0) {
     $room_name = $data['room_list'][$data['room_sel']];
-    $tab = get_ones_timetable('room', $n_year, $n_semester,  $room_name);
+    $tab = get_ones_timetable('room', $n_year, $n_semester, $room_name);
 } else {
     if ($CanSearchTeacher) {
         $tab = get_ones_timetable('teacher', $n_year, $n_semester, $data['teacher_sel']);
@@ -77,7 +75,8 @@ if ($data['room_sel'] > 0) {
 $data['error'] = check_timetable_double($data['info']['year'], $data['info']['semester']);
 $data['isteacher'] = $CanSearchTeacher;
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu));
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
 $xoopsTpl->assign('tab', $tab);

@@ -1,6 +1,13 @@
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap-responsive.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/css/xoops_adm.css" />
+<div class="container-fluid es-timetable-wrap">
+    <h2 class="h4 mb-3">教育部課表匯入結果</h2>
 
+    <div class="alert alert-info" role="status" aria-live="polite">
+        <{$message|default:'尚未匯入任何資料。'}>
+    </div>
 
-<{$message}>
+    <div class="mt-3">
+        <a href="main.php" class="btn btn-primary">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> 返回學期課表管理
+        </a>
+    </div>
+</div>

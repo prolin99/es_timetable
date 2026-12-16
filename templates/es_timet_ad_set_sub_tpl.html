@@ -1,182 +1,189 @@
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/bootstrap/css/bootstrap-responsive.css" />
-<link rel="stylesheet" type="text/css" media="all" href="<{$xoops_url}>/modules/tadtools/css/xoops_adm.css" />
+<div class="container-fluid es-timetable-wrap">
+    <h2 class="h4 mb-3">科目設定</h2>
 
-<div class="row-fluid" >
-    <form action="set_subject.php" enctype="multipart/form-data" method="POST">
-    <fieldset>
-    <input type="text" name="new_kmo" placeholder="新增科目，可以逗號分隔多項" class="span4">
-    <button type="submit" name="do_key" class="btn btn-primary">新增科目</button>
-    </fieldset>
-    </form>
-<table class="table table-hover ">
-<tr>
-<td>代號</td>
-<td class="span2">課表呈現科目名</span></td>
-<td class="span2">配合教育部領域、科目、校訂科目(供匯入教育部系統用)</td>
-<{foreach  key=g_key item=grade    from= $DEF_SET.grade }>
-<td><{$grade}>年級</td>
-<{/foreach}>
-<td>特殊班</td>
-</tr>
+    <div id="sub_status" class="visually-hidden" role="status" aria-live="polite"></div>
 
-<{foreach  key=s_key item=subject   from=$data.subject_name  }>
-<tr><td><{$s_key}></td>
-<td class="span2">
-  <input type="text" id="name_<{$s_key}>" value="<{$subject.subject}>" class="sub_edit span9" title="課表出現名稱">
-</td>
-<td class="span6 alert-info">
-     <i class="icon-remove" data_ref="<{$s_key}>" title="刪除這個科目"></i>
-  <input type="text" id="scope_<{$s_key}>" value="<{$subject.scope}>" class="scope_edit span3" title="配合教育部領域名稱" placeholder="領域名稱">
-  <input type="text" id="esubject_<{$s_key}>" value="<{$subject.e_subject}>" class="e_subject_edit span3" title="配合教育部科目" placeholder="科目">
-  △<input type="text" id="ssubject_<{$s_key}>" value="<{$subject.s_subject}>" class="s_subject_edit span3 " title="配合教育部校訂科目"  placeholder="校訂科目">
-</td>
-<{foreach  key=g_key item=grade    from= $DEF_SET.grade }>
-	<td>
-		<{if $data.grade_subject[$grade][$s_key]}>
-   		 	<label class="checkbox"><input type="checkbox"  value="1" id="chk_<{$grade}>_<{$s_key}>" checked class="chk" >使用</label>
-   		<{else}>
-   			<label class="checkbox"><input type="checkbox"  value="1" id="chk_<{$grade}>_<{$s_key}>" class="chk" >使用</label>
-   		<{/if}>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form action="set_subject.php" enctype="multipart/form-data" method="post" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="new_kmo" class="form-label fw-bold">新增科目（可以逗號分隔多項）</label>
+                    <input type="text" id="new_kmo" name="new_kmo" class="form-control" placeholder="例如：國語,數學,自然">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" name="do_key" value="新增科目" class="btn btn-primary">
+                        <i class="fa fa-plus" aria-hidden="true"></i> 新增科目
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-  	</td>
-<{/foreach}>
-  <td>
-    <{* 特殊班,代號 99   *}>
-    <{if $data.grade_subject[99][$s_key]}>
-        <label class="checkbox"><input type="checkbox"  value="1" id="chk_99_<{$s_key}>" checked class="chk" >使用</label>
-      <{else}>
-        <label class="checkbox"><input type="checkbox"  value="1" id="chk_99_<{$s_key}>" class="chk" >使用</label>
-      <{/if}>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <caption class="visually-hidden">科目與適用年級設定表</caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">代號</th>
+                    <th scope="col">課表呈現科目名</th>
+                    <th scope="col">配合教育部領域、科目、校訂科目（供匯入教育部系統用）</th>
+                    <{foreach key=g_key item=grade from=$DEF_SET.grade|default:[]}>
+                        <th scope="col" class="text-center"><{$grade|escape:'html'}>年級</th>
+                    <{/foreach}>
+                    <th scope="col" class="text-center">特殊班</th>
+                </tr>
+            </thead>
+            <tbody>
+                <{foreach key=s_key item=subject from=$data.subject_name|default:[]}>
+                    <tr>
+                        <th scope="row"><{$s_key|intval}></th>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger btn-del-subject"
+                                        data-ref="<{$s_key|intval}>"
+                                        aria-label="刪除科目 <{$subject.subject|default:''|escape:'html'}>"
+                                        title="刪除這個科目">
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                                <input type="text"
+                                       id="name_<{$s_key|intval}>"
+                                       value="<{$subject.subject|default:''|escape:'html'}>"
+                                       class="form-control form-control-sm sub_edit"
+                                       aria-label="代號 <{$s_key|intval}> 課表呈現科目名"
+                                       title="課表出現名稱">
+                            </div>
+                        </td>
+                        <td class="table-info">
+                            <div class="row g-1 align-items-center">
+                                <div class="col-12 col-xl-4">
+                                    <input type="text"
+                                           id="scope_<{$s_key|intval}>"
+                                           value="<{$subject.scope|default:''|escape:'html'}>"
+                                           class="form-control form-control-sm scope_edit"
+                                           aria-label="代號 <{$s_key|intval}> 教育部領域名稱"
+                                           title="配合教育部領域名稱"
+                                           placeholder="領域名稱">
+                                </div>
+                                <div class="col-12 col-xl-4">
+                                    <input type="text"
+                                           id="esubject_<{$s_key|intval}>"
+                                           value="<{$subject.e_subject|default:''|escape:'html'}>"
+                                           class="form-control form-control-sm e_subject_edit"
+                                           aria-label="代號 <{$s_key|intval}> 教育部科目"
+                                           title="配合教育部科目"
+                                           placeholder="科目">
+                                </div>
+                                <div class="col-12 col-xl-4">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text" aria-hidden="true">△</span>
+                                        <input type="text"
+                                               id="ssubject_<{$s_key|intval}>"
+                                               value="<{$subject.s_subject|default:''|escape:'html'}>"
+                                               class="form-control s_subject_edit"
+                                               aria-label="代號 <{$s_key|intval}> 教育部校訂科目"
+                                               title="配合教育部校訂科目"
+                                               placeholder="校訂科目">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <{foreach key=g_key item=grade from=$DEF_SET.grade|default:[]}>
+                            <td class="text-center">
+                                <div class="form-check d-inline-block">
+                                    <input type="checkbox"
+                                           class="form-check-input chk"
+                                           value="1"
+                                           id="chk_<{$grade|escape:'html'}>_<{$s_key|intval}>"
+                                           <{if $data.grade_subject[$grade][$s_key]|default:false}>checked<{/if}>>
+                                    <label class="form-check-label" for="chk_<{$grade|escape:'html'}>_<{$s_key|intval}>">
+                                        <span class="visually-hidden"><{$subject.subject|default:''|escape:'html'}> <{$grade|escape:'html'}>年級</span>使用
+                                    </label>
+                                </div>
+                            </td>
+                        <{/foreach}>
+                        <td class="text-center">
+                            <{* 特殊班，代號 99 *}>
+                            <div class="form-check d-inline-block">
+                                <input type="checkbox"
+                                       class="form-check-input chk"
+                                       value="1"
+                                       id="chk_99_<{$s_key|intval}>"
+                                       <{if $data.grade_subject[99][$s_key]|default:false}>checked<{/if}>>
+                                <label class="form-check-label" for="chk_99_<{$s_key|intval}>">
+                                    <span class="visually-hidden"><{$subject.subject|default:''|escape:'html'}> 特殊班</span>使用
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                <{/foreach}>
+            </tbody>
+        </table>
+    </div>
 
-    </td>
-</tr>
-<{/foreach}>
-
-</table>
-
-</div>
-      <div class="alert alert-info">
-        <p>
-            <span class="label label-info">說明</span><br />
-            語文領域,數學領域,社會領域, 自然與生活科技領域, 藝術與人文領域, 綜合活動領域, 健康與體育領域,  生活領域,<br />
-            特殊教育領域, 藝才班專門課程 , 體育班專門課程, 彈性課程 <br /><br />
-            國語 ,英語 ,本土語言 ,數學,社會,自然,電腦,視覺藝術(美術),音樂,表演藝術,綜合活動,健康,體育,生活 ... <br /><br />
-
-            特殊班指資源班之類班級，配合偏好中特殊班級運用。
-
+    <div class="alert alert-info mt-3" role="region" aria-label="科目設定說明">
+        <span class="badge text-bg-info text-dark mb-2">說明</span>
+        <p class="mb-2">
+            語文領域、數學領域、社會領域、自然與生活科技領域、藝術與人文領域、綜合活動領域、健康與體育領域、生活領域、特殊教育領域、藝才班專門課程、體育班專門課程、彈性課程。
         </p>
-      </div>
-
+        <p class="mb-2">
+            國語、英語、本土語言、數學、社會、自然、電腦、視覺藝術（美術）、音樂、表演藝術、綜合活動、健康、體育、生活等。
+        </p>
+        <p class="mb-0">特殊班指資源班之類班級，配合偏好中特殊班級運用。</p>
+    </div>
+</div>
 
 <script>
-
-//刪除
-$(function() {
-	$(".icon-remove").click(function(){
-		if ( confirm ("確定要刪除？ ") ) {
-			var v_id = $( this ).attr('data_ref') ;
-			//alert(v_id) ;
- 			window.location.href = 'set_subject.php?do=del&id='+ v_id;
- 		}
-	});
-});
-
-
-//修改科目
-$(function() {
-	$(".sub_edit").change(function(){
-		var v_id = $( this ).attr('id') ;
-		var edit_text = $( this ).val();
-		//alert(v_id) ;
- 		save_subject( 'edit' ,v_id ,  edit_text ) ;
-	});
-});
-
-//修改領域名
-$(function() {
-  $(".scope_edit").change(function(){
-    var v_id = $( this ).attr('id') ;
-    var edit_text = $( this ).val();
-    //alert(v_id) ;
-    save_subject( 'edit' ,v_id ,  edit_text ) ;
-  });
-});
-
-//修改領域名
-$(function() {
-  $(".e_subject_edit").change(function(){
-    var v_id = $( this ).attr('id') ;
-    var edit_text = $( this ).val();
-    //alert(v_id) ;
-    save_subject( 'edit' ,v_id ,  edit_text ) ;
-  });
-});
-
-//修改領域名
-$(function() {
-  $(".s_subject_edit").change(function(){
-    var v_id = $( this ).attr('id') ;
-    var edit_text = $( this ).val();
-    //alert(v_id) ;
-    save_subject( 'edit' ,v_id ,  edit_text ) ;
-  });
-});
-
- //寫入科目
- function save_subject(do_mode ,tid , sdata )  {
-  	$.ajax({
- 		url: 'ajax_set_subject.php',
- 		type: 'GET',
- 		data: {do: do_mode , id:tid  , setdata :sdata    },
- 	})
- 	.done(function(data) {
- 		console.log("success");
- 		//alert(data) ;
- 	})
- 	.fail(function() {
- 		console.log("error");
-
- 	})
- 	.always(function() {
- 		console.log("complete");
- 	});
-  }
-
-
-//指定年級使用
 $(function () {
-        $(".chk").click(function(){
- 			var id = $(this).attr('id')  ;
+    // 刪除科目
+    $('.btn-del-subject').on('click', function () {
+        if (confirm('確定要刪除？')) {
+            var v_id = $(this).attr('data-ref');
+            window.location.href = 'set_subject.php?do=del&id=' + encodeURIComponent(v_id);
+        }
+    });
 
- 			var var_data = "do_" + $(this).prop("checked") ;
- 			//alert (var_data) ;
- 			ajax_grade_subject(id ,var_data)
-        });
+    // 修改科目、領域、教育部科目、校訂科目
+    $('.sub_edit, .scope_edit, .e_subject_edit, .s_subject_edit').on('change', function () {
+        var v_id = $(this).attr('id');
+        var edit_text = $(this).val();
+        save_subject('edit', v_id, edit_text);
+    });
 
+    // 指定年級使用
+    $('.chk').on('change', function () {
+        var id = $(this).attr('id');
+        var var_data = 'do_' + $(this).prop('checked');
+        ajax_grade_subject(id, var_data);
+    });
 });
 
-      var ajax_grade_subject=function( tid ,mode ){
+function save_subject(do_mode, tid, sdata) {
+    $.ajax({
+        url: 'ajax_set_subject.php',
+        type: 'GET',
+        data: { do: do_mode, id: tid, setdata: sdata }
+    })
+    .done(function () {
+        $('#sub_status').text('已儲存科目設定');
+    })
+    .fail(function () {
+        $('#sub_status').text('儲存科目設定失敗');
+    });
+}
 
-      	  //記錄
-            var URLs="ajax_set_grade_subject.php" ;
-
-            $.ajax({
-                url: URLs,
-                type:"GET",
-                dataType:'text',
-				data:{id:tid,do:mode },
-                success: function(msg){
-                   // alert(msg);
-                },
-
-                 error:function(xhr, ajaxOptions, thrownError){
-                    alert('error:' + xhr.status);
-                    alert(thrownError);
-                 }
-           })
+function ajax_grade_subject(tid, mode) {
+    $.ajax({
+        url: 'ajax_set_grade_subject.php',
+        type: 'GET',
+        dataType: 'text',
+        data: { id: tid, do: mode },
+        success: function () {
+            $('#sub_status').text('已更新年級使用狀態');
+        },
+        error: function (xhr) {
+            $('#sub_status').text('更新年級使用狀態失敗（狀態碼：' + xhr.status + '）');
         }
-
-
-
+    });
+}
 </script>

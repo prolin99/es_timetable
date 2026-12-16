@@ -14,7 +14,21 @@
  * @author
  * @version      $Id $
  **/
+include dirname(__DIR__) . '/preloads/autoloader.php';
+
 require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
+
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+    $tadtoolsAutoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+    if (is_file($tadtoolsAutoloader)) {
+        require_once $tadtoolsAutoloader;
+    }
+}
+
+if (!isset($xoopsUser) || !is_object($xoopsUser) || !$xoopsUser->isAdmin($xoopsModule->getVar('mid'))) {
+    redirect_header(XOOPS_URL, 3, _NOPERM);
+    exit;
+}
 
 xoops_loadLanguage('main', $xoopsModule->getVar('dirname'));
 
@@ -25,7 +39,9 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 
 xoops_cp_header();
 
-// Define Stylesheet and JScript
-$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
-//$xoTheme->addScript("browse.php?Frameworks/jquery/jquery.js");
-//$xoTheme->addScript("browse.php?modules/" . $xoopsModule->getVar("dirname") . "/js/admin.js");
+// Define Stylesheet and JScript (aligned with tad_adm for Bootstrap 5 & XOOPS 2.7)
+$xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
+$bootstrap = $_SESSION['bootstrap'] ?? '';
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$bootstrap}.css");
+$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');

@@ -25,12 +25,17 @@ $data['class_list_c'] = get_timetable_class_list_c();
 //檢查目前的課表
 $data['info'] = get_timetable_info( true);
 
-if (($_GET['year'] > $data['info']['year']) or  (($_GET['year'] == $data['info']['year']) and ($_GET['semester'] >= $data['info']['semester']))) {
-    $n_year = $_GET['year'];
-    $n_semester = $_GET['semester'];
+$get_year = intval($_GET['year'] ?? 0);
+$get_semester = intval($_GET['semester'] ?? 0);
+$info_year = intval($data['info']['year'] ?? 0);
+$info_semester = intval($data['info']['semester'] ?? 0);
+
+if (($get_year > $info_year) or (($get_year === $info_year) and ($get_semester >= $info_semester) and $get_year > 0)) {
+    $n_year = $get_year;
+    $n_semester = $get_semester;
 } else {
-    $n_year = $data['info']['year'];
-    $n_semester = $data['info']['semester'];
+    $n_year = $info_year;
+    $n_semester = $info_semester;
 }
 
 if (($n_year == 0) or  ($n_semester == 0)) {
@@ -61,7 +66,7 @@ $data['teacher_list'] = get_table_teacher_list($DEF_SET['teacher_group']);
 //取得級任名冊
 $data['class_teacher'] = get_class_teacher_list();
 
-$data['select_class_id'] = $_GET['class_id'];
+$data['select_class_id'] = isset($_GET['class_id']) ? intval($_GET['class_id']) : 0;
 
 $data['error'] = check_timetable_double( $n_year , $n_semester );
 
