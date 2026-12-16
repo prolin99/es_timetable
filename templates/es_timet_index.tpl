@@ -200,7 +200,17 @@ var ajax_get_table = function (do_mode, tid) {
             do: do_mode
         },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            var json_obj;
+            try {
+                json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            } catch (e) {
+                $('#tt_error').removeClass('d-none').text('課表資料格式錯誤，無法解析。');
+                return;
+            }
+            if (!json_obj || json_obj.error) {
+                $('#tt_error').removeClass('d-none').text((json_obj && json_obj.error) ? json_obj.error : '課表載入失敗。');
+                return;
+            }
             teacher_sect_show(do_mode, json_obj);
         },
         error: function (xhr, ajaxOptions, thrownError) {

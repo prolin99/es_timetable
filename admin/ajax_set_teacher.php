@@ -6,26 +6,35 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['id']) {
-    $id = $_GET['id'];
-    $new = $_GET['setdata'];
+$id = intval($_GET['id'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+$setdata = (string) ($_GET['setdata'] ?? '');
 
-    if ($_GET['do'] == 'edit_kind') {
-        $new = intval($_GET['setdata']);
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_teacher')." SET kind = '$new'  where   teacher_id= '$id' ";
-    } elseif ($_GET['do'] == 'hide') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_teacher')." SET hide =( not hide)  where   teacher_id= '$id' ";
-    } elseif ($_GET['do'] == 'user_id') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_teacher')." SET user_id = '0'  where   teacher_id= '$id' and user_id= '$new' ";
-    } else {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_teacher')." SET name = '$new'  where   teacher_id= '$id' ";
-    }
-
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    //清空輸出的緩沖區
-    ob_clean() ;
-    echo $_GET['do'].$sql;
+if (!$id) {
+    es_timetable_json_output(['error' => '缺少教師代號'], 400);
 }
+
+if ($do === 'edit_kind') {
+    $new = intval($setdata);
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable_teacher')
+        . " SET kind = '{$new}' WHERE teacher_id = '{$id}'";
+} elseif ($do === 'hide') {
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable_teacher')
+        . " SET hide = (NOT hide) WHERE teacher_id = '{$id}'";
+} elseif ($do === 'user_id') {
+    $uid = intval($setdata);
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable_teacher')
+        . " SET user_id = '0' WHERE teacher_id = '{$id}' AND user_id = '{$uid}'";
+} else {
+    $new = $xoopsDB->escape(trim($setdata));
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable_teacher')
+        . " SET name = '{$new}' WHERE teacher_id = '{$id}'";
+}
+
+if (!$xoopsDB->queryF($sql)) {
+    es_timetable_json_output(['error' => '更新教師資料失敗'], 500);
+}
+
+es_timetable_json_output(['ok' => true, 'do' => $do, 'id' => $id]);

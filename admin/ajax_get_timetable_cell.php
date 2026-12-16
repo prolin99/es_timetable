@@ -6,33 +6,49 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['year'] and $_GET['semester']  and $_GET['do']  and $_GET['id']) {
-    //讀取科目
-    $subject = get_subject_list();
-    //讀取人名
-    $teacher_list = get_table_teacher_data();
+$year = intval($_GET['year'] ?? 0);
+$semester = intval($_GET['semester'] ?? 0);
+$id = intval($_GET['id'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+$sect_raw = trim((string) ($_GET['sect'] ?? ''));
 
-    if ($_GET['sect']) {
-        list($cell, $d, $s) = preg_split('/[_]/', $_GET['sect']);
-    }
-    for ($w = 0; $w <= 2; ++$w) {
-        $data[$d][$s][$w]['ss_id'] = 0;
-        $data[$d][$s][$w]['week_d'] = 0;
-    }
-
-    $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable').
-        " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'    and  class_id= '{$_GET['id']}'
-		and  day='$d' and  sector='$s' order by day,sector   ";
-    sleep(1);
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    while ($row = $xoopsDB->fetchArray($result)) {
-        $row['subject_name'] = $subject[$row['ss_id']];
-        $row['teacher_name'] = $teacher_list[$row['teacher']]['name'];
-        $w = $row['week_d'];
-        $data[$row['day']][$row['sector']][$w] = $row;
-    }
-    es_timetable_json_output($data);
+if (!$year || !$semester || !$id || $do === '' || !preg_match('/^sect_(\d+)_(\d+)$/', $sect_raw, $m)) {
+    es_timetable_json_output(['error' => '缺少或格式錯誤的參數'], 400);
 }
+
+$d = intval($m[1]);
+$s = intval($m[2]);
+
+$subject = get_subject_list();
+$teacher_list = get_table_teacher_data();
+
+$data = [];
+for ($w = 0; $w <= 2; ++$w) {
+    $data[$d][$s][$w] = [
+        'ss_id' => 0,
+        'week_d' => 0,
+    ];
+}
+
+$sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
+    . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND class_id = '{$id}'"
+    . " AND day = '{$d}' AND sector = '{$s}' ORDER BY day, sector";
+
+sleep(1);
+
+$result = $xoopsDB->queryF($sql);
+if (!$result) {
+    es_timetable_json_output(['error' => '資料庫查詢失敗'], 500);
+}
+
+while ($row = $xoopsDB->fetchArray($result)) {
+    $row['subject_name'] = $subject[$row['ss_id']] ?? '';
+    $row['teacher_name'] = $teacher_list[$row['teacher']]['name'] ?? '';
+    $row['room'] = $row['room'] ?? '';
+    $w = (int) ($row['week_d'] ?? 0);
+    $data[(int) $row['day']][(int) $row['sector']][$w] = $row;
+}
+
+es_timetable_json_output($data);

@@ -6,36 +6,55 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['year'] and $_GET['semester']  and $_GET['do']  and $_GET['id']) {
+$year = intval($_GET['year'] ?? 0);
+$semester = intval($_GET['semester'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+$id_raw = trim((string) ($_GET['id'] ?? ''));
 
-    for ($d = 1; $d <= $DEF_SET['days'];++$d) {
-        for ($s = 1; $s <= $DEF_SET['sects'];++$s) {
-            $data[$d][$s]['ss_id'] = 0;
-        }
-    }
-
-    if ($_GET['do'] == 'room') {
-        $room_list = get_class_room_list($_GET['year'], $_GET['semester']);
-        $room = $room_list[$_GET['id']];
-        $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable').
-        " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'    and  room='$room'   order by day,sector   ";
-    }else{
-        $room_list = get_class_room_list($_GET['year'], $_GET['semester']);
-        $in = array_search($_GET['id'], $room_list);
-
-        if ($in){
-            $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable').
-            " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'    and  room='{$_GET['id']}'   order by day,sector   ";
-        }
-    }
-
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    while ($row = $xoopsDB->fetchArray($result)) {
-        $data[$row['day']][$row['sector']]['room'] = '1' ;
-    }
-    //echo $sql ;
-    es_timetable_json_output($data);
+if (!$year || !$semester || $do === '' || $id_raw === '') {
+    es_timetable_json_output(['error' => '缺少必要參數'], 400);
 }
+
+$data = [];
+for ($d = 1; $d <= $DEF_SET['days']; ++$d) {
+    for ($s = 1; $s <= $DEF_SET['sects']; ++$s) {
+        $data[$d][$s] = [
+            'ss_id' => 0,
+            'room' => '0',
+        ];
+    }
+}
+
+$room_list = get_class_room_list($year, $semester);
+$sql = '';
+
+if ($do === 'room') {
+    $room_idx = intval($id_raw);
+    $room_name = $room_list[$room_idx] ?? '';
+    if ($room_name !== '') {
+        $room_esc = $xoopsDB->escape($room_name);
+        $sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
+            . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND room = '{$room_esc}' ORDER BY day, sector";
+    }
+} else {
+    $in = is_array($room_list) ? array_search($id_raw, $room_list, true) : false;
+    if ($in !== false) {
+        $room_esc = $xoopsDB->escape($id_raw);
+        $sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
+            . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND room = '{$room_esc}' ORDER BY day, sector";
+    }
+}
+
+if ($sql !== '') {
+    $result = $xoopsDB->queryF($sql);
+    if (!$result) {
+        es_timetable_json_output(['error' => '資料庫查詢失敗'], 500);
+    }
+    while ($row = $xoopsDB->fetchArray($result)) {
+        $data[(int) $row['day']][(int) $row['sector']]['room'] = '1';
+    }
+}
+
+es_timetable_json_output($data);

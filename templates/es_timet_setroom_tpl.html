@@ -194,7 +194,17 @@ var ajax_get_table = function (do_mode, tid, roomName) {
         dataType: 'json',
         data: { year: <{$data.n_y|intval}>, semester: <{$data.n_s|intval}>, id: tid, do: do_mode },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            var json_obj;
+            try {
+                json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+            } catch (e) {
+                $('#room_status').text('教室使用狀況資料格式錯誤，無法解析。');
+                return;
+            }
+            if (!json_obj || json_obj.error) {
+                $('#room_status').text((json_obj && json_obj.error) ? json_obj.error : '載入教室使用狀況失敗。');
+                return;
+            }
             tab_sect_show(do_mode, json_obj, roomName);
         },
         error: function (xhr) {

@@ -7,50 +7,66 @@
 
 /*-----------引入檔案區--------------*/
 include_once 'header.php';
-include_once XOOPS_ROOT_PATH.'/header.php';
 
-$_GET['year'] = intval($_GET['year']);
-$_GET['semester'] = intval($_GET['semester']);
-$_GET['id'] = intval($_GET['id']);
-
-if ($_GET['year'] and $_GET['semester']  and $_GET['do']  and $_GET['id']) {
-    $room_list = get_class_room_list($_GET['year'], $_GET['semester']);
-
-    //讀取科目
-    $subject = get_subject_list();
-    //讀取人名
-    $teacher_list = get_table_teacher_data();
-    for ($d = 1; $d <= $DEF_SET['days'];++$d) {
-        for ($s = 1; $s <= $DEF_SET['sects'];++$s) {
-            for ($w = 0; $w <= 2; ++$w) {
-                $data[$d][$s][$w]['ss_id'] = 0;
-            }
-        }
-    }
-
-    if ($_GET['do'] == 'teacher') {
-        $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable')." where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'    and  teacher= '{$_GET['id']}'   order by day,sector ,week_d  ";
-    } else {
-        $sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable')." where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'    and  class_id= '{$_GET['id']}'  order by day,sector ,week_d  ";
-    }
-
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    while ($row = $xoopsDB->fetchArray($result)) {
-        $row['subject_name'] = $subject[$row['ss_id']];
-        $row['teacher_name'] = $teacher_list[$row['teacher']]['name'];
-        if ($row['room']) {
-            $row['room_id'] = array_search($row['room'], $room_list);
-        }
-        //級任的課表教學組已設定的要保護
-        if ($DEF_SET['self_chk'] and $row['self_chk']==0 ){
-            $row['self_lock'] = 1 ;
-        }
-
-        $data[$row['day']][$row['sector']][$row['week_d']] = $row;
-
-    }
-
-    es_timetable_json_output($data);
+if (isset($GLOBALS['xoopsLogger']) && is_object($GLOBALS['xoopsLogger'])) {
+    $GLOBALS['xoopsLogger']->activated = false;
 }
-//echo $_GET['do'] .$_GET['year'] . $_GET['semester']  . $_GET['do']  . $_GET['class_id'] . $_GET['sect']  ;
-;
+
+$year = intval($_GET['year'] ?? 0);
+$semester = intval($_GET['semester'] ?? 0);
+$id = intval($_GET['id'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+
+if (!$year || !$semester || !$id || $do === '') {
+    es_timetable_json_output(['error' => '缺少必要參數'], 400);
+}
+
+$room_list = get_class_room_list($year, $semester);
+$subject = get_subject_list();
+$teacher_list = get_table_teacher_data();
+
+$data = [];
+for ($d = 1; $d <= $DEF_SET['days']; ++$d) {
+    for ($s = 1; $s <= $DEF_SET['sects']; ++$s) {
+        for ($w = 0; $w <= 2; ++$w) {
+            $data[$d][$s][$w] = [
+                'ss_id' => 0,
+                'week_d' => 0,
+            ];
+        }
+    }
+}
+
+if ($do === 'teacher') {
+    $sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
+        . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND teacher = '{$id}' ORDER BY day, sector, week_d";
+} else {
+    $sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
+        . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND class_id = '{$id}' ORDER BY day, sector, week_d";
+}
+
+$result = $xoopsDB->queryF($sql);
+if (!$result) {
+    es_timetable_json_output(['error' => '資料庫查詢失敗'], 500);
+}
+
+while ($row = $xoopsDB->fetchArray($result)) {
+    $row['subject_name'] = $subject[$row['ss_id']] ?? '';
+    $row['teacher_name'] = $teacher_list[$row['teacher']]['name'] ?? '';
+    $row['room'] = $row['room'] ?? '';
+    $row['room_id'] = 0;
+    if ($row['room'] !== '' && is_array($room_list)) {
+        $found_room = array_search($row['room'], $room_list, true);
+        if ($found_room !== false) {
+            $row['room_id'] = $found_room;
+        }
+    }
+    // 級任的課表教學組已設定的要保護
+    if (!empty($DEF_SET['self_chk']) && (int) ($row['self_chk'] ?? 0) === 0) {
+        $row['self_lock'] = 1;
+    }
+
+    $data[$row['day']][$row['sector']][$row['week_d']] = $row;
+}
+
+es_timetable_json_output($data);

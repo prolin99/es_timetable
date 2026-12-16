@@ -6,29 +6,41 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['id'] and $_GET['setdata']) {
-    list($name, $id) = preg_split('/[_]/', $_GET['id']);
-    $nsubj = trim($_GET['setdata']);
-    $id = intval($id);
+$id_raw = trim((string) ($_GET['id'] ?? ''));
+$setdata = (string) ($_GET['setdata'] ?? '');
 
-    if ($name == 'scope') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_subject')." SET subject_scope ='$nsubj'  where   subject_id= '$id' ";
-    }
-    if ($name == 'esubject') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_subject')." SET e_subject ='$nsubj'  where   subject_id= '$id' ";
-    }
-    if ($name == 'ssubject') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_subject')." SET s_subject ='$nsubj'  where   subject_id= '$id' ";
-    }
-    if ($name == 'name') {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable_subject')." SET subject_name ='$nsubj'  where   subject_id= '$id' ";
-    }
-
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    //清空輸出的緩沖區
-    ob_clean() ;
-    echo $_GET['do'].$sql;
+if ($id_raw === '') {
+    es_timetable_json_output(['error' => '缺少必要參數'], 400);
 }
+
+$parts = preg_split('/[_]/', $id_raw);
+$name = (string) ($parts[0] ?? '');
+$id = intval($parts[1] ?? 0);
+$nsubj = $xoopsDB->escape(trim($setdata));
+
+if (!$id) {
+    es_timetable_json_output(['error' => '科目代號格式錯誤'], 400);
+}
+
+$colMap = [
+    'scope' => 'subject_scope',
+    'esubject' => 'e_subject',
+    'ssubject' => 's_subject',
+    'name' => 'subject_name',
+];
+
+if (!isset($colMap[$name])) {
+    es_timetable_json_output(['error' => '不支援的欄位'], 400);
+}
+
+$col = $colMap[$name];
+$sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable_subject')
+    . " SET `{$col}` = '{$nsubj}' WHERE subject_id = '{$id}'";
+
+if (!$xoopsDB->queryF($sql)) {
+    es_timetable_json_output(['error' => '更新科目失敗'], 500);
+}
+
+es_timetable_json_output(['ok' => true, 'field' => $name, 'id' => $id]);

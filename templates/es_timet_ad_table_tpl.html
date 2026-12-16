@@ -454,6 +454,21 @@ function show_subject_count() {
     $('#sub_count').text('級任：' + tt + (parts.length ? ' ｜ ' + parts.join('、') : ''));
 }
 
+function esParseJsonSafe(data, fallbackMsg) {
+    var json_obj;
+    try {
+        json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+    } catch (e) {
+        $('#ad_tt_error').removeClass('d-none').text(fallbackMsg || '回傳資料格式錯誤，無法解析。');
+        return null;
+    }
+    if (!json_obj || json_obj.error) {
+        $('#ad_tt_error').removeClass('d-none').text((json_obj && json_obj.error) ? json_obj.error : (fallbackMsg || '資料載入失敗。'));
+        return null;
+    }
+    return json_obj;
+}
+
 var ajax_get_table = function (do_mode, tid) {
     $('#ad_tt_error').addClass('d-none').text('');
     $.ajax({
@@ -462,8 +477,10 @@ var ajax_get_table = function (do_mode, tid) {
         dataType: 'json',
         data: { year: <{$data.n_y|intval}>, semester: <{$data.n_s|intval}>, id: tid, do: do_mode },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
-            teacher_sect_show(do_mode, json_obj);
+            var json_obj = esParseJsonSafe(data, '課表資料格式錯誤');
+            if (json_obj) {
+                teacher_sect_show(do_mode, json_obj);
+            }
         },
         error: function (xhr) {
             $('#ad_tt_error').removeClass('d-none').text('課表載入失敗（狀態碼：' + xhr.status + '）');
@@ -543,8 +560,10 @@ var ajax_get_subject_grade = function (tid) {
         dataType: 'json',
         data: { id: tid },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
-            subject_show(json_obj);
+            var json_obj = esParseJsonSafe(data, '年級科目資料格式錯誤');
+            if (json_obj) {
+                subject_show(json_obj);
+            }
         },
         error: function (xhr) {
             $('#ad_tt_error').removeClass('d-none').text('年級科目載入失敗（狀態碼：' + xhr.status + '）');
@@ -640,8 +659,10 @@ var ajax_get_table_cell = function (do_mode, sectt) {
             $('#' + sectt).show();
         },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
-            now_sect_show(sectt, json_obj);
+            var json_obj = esParseJsonSafe(data, '單格課表資料格式錯誤');
+            if (json_obj) {
+                now_sect_show(sectt, json_obj);
+            }
         },
         error: function (xhr) {
             $('#ad_tt_error').removeClass('d-none').text('單格課表載入失敗（狀態碼：' + xhr.status + '）');
@@ -688,8 +709,10 @@ var ajax_get_room_table = function (do_mode, tid) {
         dataType: 'json',
         data: { year: <{$data.n_y|intval}>, semester: <{$data.n_s|intval}>, id: tid, do: do_mode },
         success: function (data) {
-            var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
-            tab_sect_show(do_mode, json_obj);
+            var json_obj = esParseJsonSafe(data, '教室使用狀況資料格式錯誤');
+            if (json_obj) {
+                tab_sect_show(do_mode, json_obj);
+            }
         },
         error: function (xhr) {
             $('#ad_tt_error').removeClass('d-none').text('教室使用狀況載入失敗（狀態碼：' + xhr.status + '）');

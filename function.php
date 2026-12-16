@@ -13,15 +13,22 @@ if (!file_exists(XOOPS_ROOT_PATH.'/modules/e_stud_import/es_comm_function.php'))
 include_once XOOPS_ROOT_PATH.'/modules/e_stud_import/es_comm_function.php';
 /********************* 自訂函數 *********************/
 
-function es_timetable_json_output($data)
+function es_timetable_json_output($data, $statusCode = 200)
 {
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store, no-cache, must-revalidate');
-    header('Pragma: no-cache');
-    header('X-Content-Type-Options: nosniff');
+    if (isset($GLOBALS['xoopsLogger']) && is_object($GLOBALS['xoopsLogger'])) {
+        $GLOBALS['xoopsLogger']->activated = false;
+    }
 
-    if (ob_get_level()) {
-        ob_clean();
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
+    if (!headers_sent()) {
+        http_response_code((int) $statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('Pragma: no-cache');
+        header('X-Content-Type-Options: nosniff');
     }
 
     $options = JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
@@ -32,7 +39,9 @@ function es_timetable_json_output($data)
 
     $json = json_encode($data, $options);
     if ($json === false) {
-        http_response_code(500);
+        if (!headers_sent()) {
+            http_response_code(500);
+        }
         $json = json_encode(
             array('error' => 'JSON encoding failed'),
             JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE
@@ -40,6 +49,7 @@ function es_timetable_json_output($data)
     }
 
     echo $json;
+    exit;
 }
 
 //把  ONLY_FULL_GROUP_BY 移除

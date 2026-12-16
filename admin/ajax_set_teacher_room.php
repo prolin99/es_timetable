@@ -6,21 +6,30 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['id']) {
-    $id = intval($_GET['id']);
-    $myts = &MyTextSanitizer::getInstance();
-    $new = $myts->htmlspecialchars($xoopsDB->escape($_GET['setdata']));
-        //$new = $_GET['setdata'] ;
-    if ($_GET['do'] == 'plus') {
-        $kind = intval($new);
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable')." SET c_kind = '$kind'  where   course_id= '$id' ";
-    } else {
-        $sql = ' UPDATE  '.$xoopsDB->prefix('es_timetable')." SET room = '$new'  where   course_id= '$id' ";
-    }
+$id = intval($_GET['id'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+$setdata = (string) ($_GET['setdata'] ?? '');
 
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    //echo $_GET['do'] . $sql ;
+if (!$id) {
+    es_timetable_json_output(['error' => '缺少課程代號'], 400);
 }
+
+$myts = MyTextSanitizer::getInstance();
+$new = $myts->htmlspecialchars($xoopsDB->escape(trim($setdata)));
+
+if ($do === 'plus') {
+    $kind = intval($new);
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable')
+        . " SET c_kind = '{$kind}' WHERE course_id = '{$id}'";
+} else {
+    $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable')
+        . " SET room = '{$new}' WHERE course_id = '{$id}'";
+}
+
+if (!$xoopsDB->queryF($sql)) {
+    es_timetable_json_output(['error' => '更新教室或鐘點失敗'], 500);
+}
+
+es_timetable_json_output(['ok' => true, 'do' => $do, 'id' => $id]);

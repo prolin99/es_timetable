@@ -6,54 +6,81 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['year'] and $_GET['semester']  and $_GET['do']  and $_GET['class_id'] and $_GET['sect']) {
-    $week_d = intval($_GET['week']);
-    list($name, $day, $sect) = preg_split('/[_]/', $_GET['sect']);
-    list($tea0, $tea_id, $tea) = preg_split('/[_]/', $_GET['teacher']);
-    //把舊節除去
-        $nsubj = $_GET['setdata'];
+$year = intval($_GET['year'] ?? 0);
+$semester = intval($_GET['semester'] ?? 0);
+$class_id = intval($_GET['class_id'] ?? 0);
+$do = trim((string) ($_GET['do'] ?? ''));
+$sect_raw = trim((string) ($_GET['sect'] ?? ''));
+$teacher_raw = trim((string) ($_GET['teacher'] ?? ''));
+$week_d = intval($_GET['week'] ?? 0);
 
-    if ($_GET['do'] == 'del') {
-        $sql = ' DELETE FROM  '.$xoopsDB->prefix('es_timetable').
-            " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'
-			and day='$day' and sector='$sect'  and  class_id= '{$_GET['class_id']}'    and  week_d='$week_d' ";
-        $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-        //echo $_GET['do'] . $sql ;
-    }
-
-    if ($_GET['do'] == 'add') {
-        list($name, $day, $sect) = preg_split('/[_]/', $_GET['sect']);
-        list($subj0, $subj_id, $subj) = preg_split('/[_]/', $_GET['subject']);
-
-        //教師這節要去除
-        if ($_GET['muti_class'] != 1) {
-            $sql = ' DELETE FROM  '.$xoopsDB->prefix('es_timetable').
-                " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'
-				and day='$day' and sector='$sect'  and  teacher= '$tea_id'    and  ( week_d='$week_d'  or week_d=0 )";
-            $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-            //echo $_GET['do'] . $sql ;
-        }
-
-        //班級這節要去除
-        if ($week_d == 0) {
-            $sql = ' DELETE FROM  '.$xoopsDB->prefix('es_timetable').
-            " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'
-			and day='$day' and sector='$sect'  and  class_id= '{$_GET['class_id']}'     ";
-        } else {
-            $sql = ' DELETE FROM  '.$xoopsDB->prefix('es_timetable').
-            " where school_year= '{$_GET['year']}'  and  semester= '{$_GET['semester']}'
-			and day='$day' and sector='$sect'  and  class_id= '{$_GET['class_id']}'    and  ( week_d='$week_d'  or week_d=0 )  ";
-        }
-
-        $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-
-        $sql = ' INSERT INTO   '.$xoopsDB->prefix('es_timetable').
-                ' (`school_year`, `semester`, `class_id`, `teacher`,`day` , sector ,ss_id,room ,week_d )  '.
-                "  VALUES  ( '{$_GET['year']}' , '{$_GET['semester']}','{$_GET['class_id']}' ,'$tea_id' ,'$day','$sect' , '$subj_id' , '{$_GET['room']}'  ,'$week_d'  )   ";
-        $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-        //echo $_GET['do'] . $sql ;
-    }
+if (!$year || !$semester || !$class_id || $do === '' || $sect_raw === '') {
+    es_timetable_json_output(['error' => '缺少必要參數'], 400);
 }
+
+$sect_parts = preg_split('/[_]/', $sect_raw);
+$tea_parts = preg_split('/[_]/', $teacher_raw);
+$day = intval($sect_parts[1] ?? 0);
+$sect = intval($sect_parts[2] ?? 0);
+$tea_id = intval($tea_parts[1] ?? 0);
+
+if (!$day || !$sect) {
+    es_timetable_json_output(['error' => '節次參數格式錯誤'], 400);
+}
+
+if ($do === 'del') {
+    $sql = 'DELETE FROM ' . $xoopsDB->prefix('es_timetable')
+        . " WHERE school_year = '{$year}' AND semester = '{$semester}'"
+        . " AND day = '{$day}' AND sector = '{$sect}' AND class_id = '{$class_id}' AND week_d = '{$week_d}'";
+    if (!$xoopsDB->queryF($sql)) {
+        es_timetable_json_output(['error' => '刪除課表失敗'], 500);
+    }
+    es_timetable_json_output(['ok' => true, 'do' => 'del']);
+}
+
+if ($do === 'add') {
+    $subj_parts = preg_split('/[_]/', trim((string) ($_GET['subject'] ?? '')));
+    $subj_id = intval($subj_parts[1] ?? 0);
+    $room = $xoopsDB->escape(trim((string) ($_GET['room'] ?? '')));
+    $muti_class = intval($_GET['muti_class'] ?? 0);
+
+    if (!$subj_id || !$tea_id) {
+        es_timetable_json_output(['error' => '缺少教師或科目代號'], 400);
+    }
+
+    // 教師這節要去除
+    if ($muti_class !== 1) {
+        $sql = 'DELETE FROM ' . $xoopsDB->prefix('es_timetable')
+            . " WHERE school_year = '{$year}' AND semester = '{$semester}'"
+            . " AND day = '{$day}' AND sector = '{$sect}' AND teacher = '{$tea_id}' AND (week_d = '{$week_d}' OR week_d = 0)";
+        if (!$xoopsDB->queryF($sql)) {
+            es_timetable_json_output(['error' => '清除教師原節次失敗'], 500);
+        }
+    }
+
+    // 班級這節要去除
+    if ($week_d === 0) {
+        $sql = 'DELETE FROM ' . $xoopsDB->prefix('es_timetable')
+            . " WHERE school_year = '{$year}' AND semester = '{$semester}'"
+            . " AND day = '{$day}' AND sector = '{$sect}' AND class_id = '{$class_id}'";
+    } else {
+        $sql = 'DELETE FROM ' . $xoopsDB->prefix('es_timetable')
+            . " WHERE school_year = '{$year}' AND semester = '{$semester}'"
+            . " AND day = '{$day}' AND sector = '{$sect}' AND class_id = '{$class_id}' AND (week_d = '{$week_d}' OR week_d = 0)";
+    }
+    if (!$xoopsDB->queryF($sql)) {
+        es_timetable_json_output(['error' => '清除班級原節次失敗'], 500);
+    }
+
+    $sql = 'INSERT INTO ' . $xoopsDB->prefix('es_timetable')
+        . ' (`school_year`, `semester`, `class_id`, `teacher`, `day`, `sector`, `ss_id`, `room`, `week_d`) '
+        . "VALUES ('{$year}', '{$semester}', '{$class_id}', '{$tea_id}', '{$day}', '{$sect}', '{$subj_id}', '{$room}', '{$week_d}')";
+    if (!$xoopsDB->queryF($sql)) {
+        es_timetable_json_output(['error' => '新增課表失敗'], 500);
+    }
+    es_timetable_json_output(['ok' => true, 'do' => 'add']);
+}
+
+es_timetable_json_output(['error' => '不支援的操作類型'], 400);

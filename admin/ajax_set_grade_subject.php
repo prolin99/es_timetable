@@ -6,19 +6,33 @@
 // ------------------------------------------------------------------------- //
 
 /*-----------引入檔案區--------------*/
-include_once "header.php";
-include_once "../function.php";
+require_once __DIR__ . '/ajax_header.php';
 
-if ($_GET['id'] and $_GET['do']) {
-    list($chk, $grade, $subject) = preg_split('/[_]/', $_GET['id']);
-    if ($_GET['do'] == 'do_true') {
-        $sql = ' INSERT INTO   '.$xoopsDB->prefix('es_timetable_subject_year').
-                ' (`grade`, `subject_id`)  '.
-                "  VALUES  ( '$grade' , '$subject' )   ";
-    } else {
-        $sql = ' DELETE FROM  '.$xoopsDB->prefix('es_timetable_subject_year')." where grade='$grade' and subject_id= '$subject' ";
-    }
+$id_raw = trim((string) ($_GET['id'] ?? ''));
+$do = trim((string) ($_GET['do'] ?? ''));
 
-    $result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-    //echo $_GET['do'] . $sql ;
+if ($id_raw === '' || $do === '') {
+    es_timetable_json_output(['error' => '缺少必要參數'], 400);
 }
+
+$parts = preg_split('/[_]/', $id_raw);
+$grade = intval($parts[1] ?? 0);
+$subject = intval($parts[2] ?? 0);
+
+if (!$grade || !$subject) {
+    es_timetable_json_output(['error' => '年級或科目參數格式錯誤'], 400);
+}
+
+if ($do === 'do_true') {
+    $sql = 'INSERT INTO ' . $xoopsDB->prefix('es_timetable_subject_year')
+        . " (`grade`, `subject_id`) VALUES ('{$grade}', '{$subject}')";
+} else {
+    $sql = 'DELETE FROM ' . $xoopsDB->prefix('es_timetable_subject_year')
+        . " WHERE grade = '{$grade}' AND subject_id = '{$subject}'";
+}
+
+if (!$xoopsDB->queryF($sql)) {
+    es_timetable_json_output(['error' => '更新年級科目失敗'], 500);
+}
+
+es_timetable_json_output(['ok' => true, 'do' => $do]);
