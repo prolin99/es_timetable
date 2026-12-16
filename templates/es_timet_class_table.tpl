@@ -275,11 +275,13 @@ function show_subject_count() {
             $.ajax({
                 url: URLs,
                 type:"GET",
-                dateType:'json', //接收資料格式
+                dataType:'json', //接收資料格式
 				data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode },
                 success: function(data){
-                  //  alert(msg);
-                  var json_obj = jQuery.parseJSON(data) ;
+                  //  alert(data);
+                  //var json_obj = jQuery.parseJSON(data) ;
+                  var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+
 
                   teacher_sect_show( do_mode ,json_obj ) ;
                 },

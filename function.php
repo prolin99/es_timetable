@@ -12,6 +12,36 @@ if (!file_exists(XOOPS_ROOT_PATH.'/modules/e_stud_import/es_comm_function.php'))
 }
 include_once XOOPS_ROOT_PATH.'/modules/e_stud_import/es_comm_function.php';
 /********************* 自訂函數 *********************/
+
+function es_timetable_json_output($data)
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    header('Pragma: no-cache');
+    header('X-Content-Type-Options: nosniff');
+
+    if (ob_get_level()) {
+        ob_clean();
+    }
+
+    $options = JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) {
+        $options |= JSON_INVALID_UTF8_SUBSTITUTE;
+    }
+
+    $json = json_encode($data, $options);
+    if ($json === false) {
+        http_response_code(500);
+        $json = json_encode(
+            array('error' => 'JSON encoding failed'),
+            JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE
+        );
+    }
+
+    echo $json;
+}
+
 //把  ONLY_FULL_GROUP_BY 移除
 
 $DEF_SET['days'] = $xoopsModuleConfig['es_tt_days'];

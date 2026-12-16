@@ -212,16 +212,14 @@ function class_change() {
             $.ajax({
                 url: URLs,
                 type:"GET",
-                dateType:'json', //接收資料格式
+                dataType:'json', //接收資料格式
 				data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode },
-                success: function(data){
-                  //  alert(data);
-                  var json_obj = jQuery.parseJSON(data) ;
-
-                  teacher_sect_show( do_mode ,json_obj ) ;
+                success: function(data) {
+                    // alert(data);
+                    var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+                    teacher_sect_show(do_mode, json_obj);
                 },
-
-                 error:function(xhr, ajaxOptions, thrownError){
+                error:function(xhr, ajaxOptions, thrownError){
                     alert('error:' + xhr.status);
                     alert(thrownError);
                  }

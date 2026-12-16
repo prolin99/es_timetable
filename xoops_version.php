@@ -10,7 +10,7 @@
 $modversion['name'] = '課表';                //模組名稱
 
 //$modversion['version'] = '2.71';                //模組版次
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '3.0.0-Stable' : '3.0';
+$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '3.1.0-Stable' : '3.1';
 
 $modversion['author'] = 'prolin(prolin99@gmail.com)';        //模組作者
 $modversion['description'] = '展示功課表';            //模組說明
@@ -21,7 +21,7 @@ $modversion['dirname'] = basename(dirname(__FILE__));        //模組目錄名�
 
 //---模組狀態資訊---//
 
-$modversion['release_date'] = '2025-08-15';
+$modversion['release_date'] = '2026-12-16';
 $modversion['module_website_url'] = 'https://github.com/prolin99/es_timetable';
 $modversion['module_website_name'] = 'prolin';
 $modversion['module_status'] = 'release';

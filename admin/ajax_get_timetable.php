@@ -51,7 +51,5 @@ if ($_GET['year'] and $_GET['semester']  and $_GET['do']  and $_GET['id']) {
         $data[$row['day']][$row['sector']][$w] = $row;
     }
 
-    //清空輸出的緩沖區
-    ob_clean() ;
-    echo json_encode($data, JSON_FORCE_OBJECT);
+    es_timetable_json_output($data);
 }

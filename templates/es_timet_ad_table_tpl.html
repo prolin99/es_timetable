@@ -451,14 +451,14 @@ function show_subject_count() {
             $.ajax({
                 url: URLs,
                 type:"GET",
-                dateType:'json', //接收資料格式
+                dataType:'json', //接收資料格式
 				data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode},
-                success: function(data){
-                   //alert(data) ;
-                  var json_obj = jQuery.parseJSON(data) ;
+                success: function(data) {
+                    // alert(data);
+                    var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
+                    teacher_sect_show(do_mode, json_obj);
+                },        
 
-                  teacher_sect_show( do_mode ,json_obj ) ;
-                },
 
                  error:function(xhr, ajaxOptions, thrownError){
                     alert('error:' + xhr.status);
@@ -566,11 +566,12 @@ function sect_show(sect , cell_old_ss_id , subject_data , now_teacher , old_sect
             $.ajax({
                 url: URLs,
                 type:"GET",
-                dateType:'json', //接收資料格式
+                dataType:'json', //接收資料格式
 				data:{id:tid },
                 success: function(data){
 
-                  var json_obj = jQuery.parseJSON(data) ;
+                  //var json_obj = jQuery.parseJSON(data) ;
+                  var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
  					//alert(	json_obj[0]['id']) ;
                   subject_show(json_obj ) ;
                 },
@@ -679,7 +680,7 @@ function sect_show(sect , cell_old_ss_id , subject_data , now_teacher , old_sect
             $.ajax({
                 url: URLs,
                 type:"GET",
-                dateType:'json', //接收資料格式
+                dataType:'json', //接收資料格式
                 data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:class_id ,  do:do_mode , sect:sectt },
 
                 beforeSend:function(){
@@ -692,7 +693,7 @@ function sect_show(sect , cell_old_ss_id , subject_data , now_teacher , old_sect
                 },
                 success: function(data){
                   //  alert(msg);
-                  var json_obj = jQuery.parseJSON(data) ;
+                  var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
 
                   now_sect_show( sectt ,json_obj ) ;
                 },
@@ -770,11 +771,12 @@ var ajax_get_room_table=function( do_mode ,tid  ){
   $.ajax({
       url: URLs,
       type:"GET",
-      dateType:'json', //接收資料格式
+      dataType:'json', //接收資料格式
   data:{year:<{$data.n_y}> , semester:<{$data.n_s}> ,id:tid ,  do:do_mode},
       success: function(data){
         //alert(data) ;
-        var json_obj = jQuery.parseJSON(data) ;
+        //var json_obj = jQuery.parseJSON(data) ;
+        var json_obj = (typeof data === 'string') ? JSON.parse(data.trim()) : data;
 
         tab_sect_show( do_mode ,json_obj ) ;
       },
