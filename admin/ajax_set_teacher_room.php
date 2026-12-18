@@ -8,22 +8,22 @@
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/ajax_header.php';
 
-$id = intval($_GET['id'] ?? 0);
-$do = trim((string) ($_GET['do'] ?? ''));
-$setdata = (string) ($_GET['setdata'] ?? '');
+es_timetable_require_post_csrf();
 
-if (!$id) {
-    es_timetable_json_output(['error' => '缺少課程代號'], 400);
+$id = intval($_POST['id'] ?? 0);
+$do = trim((string) ($_POST['do'] ?? ''));
+$setdata = (string) ($_POST['setdata'] ?? '');
+
+if (!$id || !in_array($do, ['edit', 'plus'], true)) {
+    es_timetable_json_output(['error' => '缺少課程代號或無效的操作類型'], 400);
 }
 
-$myts = MyTextSanitizer::getInstance();
-$new = $myts->htmlspecialchars($xoopsDB->escape(trim($setdata)));
-
 if ($do === 'plus') {
-    $kind = intval($new);
+    $kind = intval($setdata);
     $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable')
         . " SET c_kind = '{$kind}' WHERE course_id = '{$id}'";
 } else {
+    $new = $xoopsDB->escape(trim($setdata));
     $sql = 'UPDATE ' . $xoopsDB->prefix('es_timetable')
         . " SET room = '{$new}' WHERE course_id = '{$id}'";
 }

@@ -2,10 +2,18 @@
     <h2 class="h4 mb-3">科目設定</h2>
 
     <div id="sub_status" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="sub_error" class="alert alert-danger d-none" role="alert"></div>
+
+    <form id="del_subject_form" action="set_subject.php" method="post" class="d-none">
+        <{$xoops_token|default:''}>
+        <input type="hidden" name="do" value="del">
+        <input type="hidden" name="id" id="del_subject_id" value="">
+    </form>
 
     <div class="card mb-3">
         <div class="card-body">
-            <form action="set_subject.php" enctype="multipart/form-data" method="post" class="row g-2 align-items-end">
+            <form action="set_subject.php" method="post" class="row g-2 align-items-end">
+                <{$xoops_token|default:''}>
                 <div class="col-12 col-md-6">
                     <label for="new_kmo" class="form-label fw-bold">新增科目（可以逗號分隔多項）</label>
                     <input type="text" id="new_kmo" name="new_kmo" class="form-control" placeholder="例如：國語,數學,自然">
@@ -134,12 +142,15 @@
 </div>
 
 <script>
+var esCsrfToken = '<{$csrf_token|default:""|escape:"javascript"}>';
+
 $(function () {
-    // 刪除科目
+    // 刪除科目（改以 POST + CSRF 送出）
     $('.btn-del-subject').on('click', function () {
         if (confirm('確定要刪除？')) {
             var v_id = $(this).attr('data-ref');
-            window.location.href = 'set_subject.php?do=del&id=' + encodeURIComponent(v_id);
+            $('#del_subject_id').val(v_id);
+            $('#del_subject_form').trigger('submit');
         }
     });
 
@@ -159,30 +170,49 @@ $(function () {
 });
 
 function save_subject(do_mode, tid, sdata) {
+    $('#sub_error').addClass('d-none').text('');
     $.ajax({
         url: 'ajax_set_subject.php',
-        type: 'GET',
-        data: { do: do_mode, id: tid, setdata: sdata }
+        type: 'POST',
+        dataType: 'json',
+        headers: { 'X-CSRF-Token': esCsrfToken },
+        data: { do: do_mode, id: tid, setdata: sdata, csrf_token: esCsrfToken }
     })
-    .done(function () {
+    .done(function (res) {
+        if (res && res.error) {
+            $('#sub_error').removeClass('d-none').text(res.error);
+            $('#sub_status').text(res.error);
+            return;
+        }
         $('#sub_status').text('已儲存科目設定');
     })
-    .fail(function () {
-        $('#sub_status').text('儲存科目設定失敗');
+    .fail(function (xhr) {
+        var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : ('儲存科目設定失敗（狀態碼：' + xhr.status + '）');
+        $('#sub_error').removeClass('d-none').text(msg);
+        $('#sub_status').text(msg);
     });
 }
 
 function ajax_grade_subject(tid, mode) {
+    $('#sub_error').addClass('d-none').text('');
     $.ajax({
         url: 'ajax_set_grade_subject.php',
-        type: 'GET',
-        dataType: 'text',
-        data: { id: tid, do: mode },
-        success: function () {
+        type: 'POST',
+        dataType: 'json',
+        headers: { 'X-CSRF-Token': esCsrfToken },
+        data: { id: tid, do: mode, csrf_token: esCsrfToken },
+        success: function (res) {
+            if (res && res.error) {
+                $('#sub_error').removeClass('d-none').text(res.error);
+                $('#sub_status').text(res.error);
+                return;
+            }
             $('#sub_status').text('已更新年級使用狀態');
         },
         error: function (xhr) {
-            $('#sub_status').text('更新年級使用狀態失敗（狀態碼：' + xhr.status + '）');
+            var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : ('更新年級使用狀態失敗（狀態碼：' + xhr.status + '）');
+            $('#sub_error').removeClass('d-none').text(msg);
+            $('#sub_status').text(msg);
         }
     });
 }

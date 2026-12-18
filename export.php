@@ -21,14 +21,27 @@ use PhpOffice\PhpWord\PhpWord;
 $class_list_c = get_timetable_class_list_c('long');
 
 /*-----------執行動作判斷區----------*/
+if (isset($GLOBALS['xoopsLogger']) && is_object($GLOBALS['xoopsLogger'])) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+
 //檢查目前的課表
 $data['info'] = get_timetable_info();
 
-    $mid = 'class_id';
-    $n_class_id = $_GET['class_id'];
+$mid = 'class_id';
+$n_class_id = intval($_GET['class_id'] ?? 0);
+if ($n_class_id <= 0) {
+    redirect_header('index.php', 3, '缺少有效的班級代號！');
+}
 
-    //取得 班級模式，$n_class_id 班
-    $timetable = get_timetable_data($mid, $data['info']['year'], $data['info']['semester'], $n_class_id);
+//取得 班級模式，$n_class_id 班
+$timetable = get_timetable_data($mid, $data['info']['year'], $data['info']['semester'], $n_class_id);
+//var_dump($timetable);
+//die();
+
+if (empty($timetable)) {
+    redirect_header('index.php', 3, '查無該班級的課表資料！');
+}
 
     //var_dump( $timetable ) ;
     //科目
@@ -57,12 +70,12 @@ $data['info'] = get_timetable_info();
     $styleFont_h2 = array('name' => 'Tahoma',  'size' => 18, 'bold' => true);
     $styleParagraph_h2 = array('align' => 'center', 'spaceAfter' => 100);
     //
-    $style_cell = array('align' => 'center');
-    $styleFont_cell = array('name' => 'Tahoma',  'size' => 14);
-    $styleFont_cell_red = array('name' => 'Tahoma',  'size' => 14 ,  'color' => 'red');
+    $style_cell = array('align' => 'center', 'spaceBefore' => 0, 'spaceAfter' => 0);
+    $styleFont_cell = array('name' => 'Tahoma', 'size' => 14);
+    $styleFont_cell_red = array('name' => 'Tahoma', 'size' => 14, 'color' => 'FF0000');
     //有單雙週小字
-    $styleFont_d_cell = array('name' => 'Tahoma',  'size' => 10);
-    $styleFont_d_cell_red = array('name' => 'Tahoma',  'size' => 10 ,  'color' => 'red');
+    $styleFont_d_cell = array('name' => 'Tahoma', 'size' => 10);
+    $styleFont_d_cell_red = array('name' => 'Tahoma', 'size' => 10, 'color' => 'FF0000');
     //
     $cellStyle = array('bgColor' => 'EEEEEE','valign' => 'center');
     //cell 字型
@@ -71,10 +84,14 @@ $data['info'] = get_timetable_info();
     $style_cell_top = array('align' => 'center');
 
     $styleFont_cell_left = array('name' => 'Tahoma',  'size' => 10 , 'bold' => true);
-    $style_cell_left = array('align' => 'center');
+    $style_cell_left = array('align' => 'center', 'spaceBefore' => 0, 'spaceAfter' => 0);
 
     $styleTable = array('borderColor' => '000000', 'borderSize' => 6, 'cellMargin' => 50);
     $styleFirstRow = array('bgColor' => 'EEEEEE'); //首行樣式
+    $PHPWord->addTableStyle('myTable', $styleTable, $styleFirstRow); //建立表格樣式
+    // 補齊表格最後一列下框線（修正舊版 PhpWord tblBorders 輸出順序導致 Word 略過 bottom 框線問題）
+    $lastRowCellStyle = array('borderBottomSize' => 6, 'borderBottomColor' => '000000');
+    $lastRowLeftCellStyle = array('bgColor' => 'EEEEEE', 'valign' => 'center', 'borderBottomSize' => 6, 'borderBottomColor' => '000000');
 
     $page = 0;
 foreach ($timetable as $key => $table_data) {
@@ -87,18 +104,16 @@ foreach ($timetable as $key => $table_data) {
 
     //
     if ($mid == 'teacher') {
-        $h2_title = $teacher_list[$key]['name'].'-教師課表';
+        $h2_title = ($teacher_list[$key]['name'] ?? '') . '-教師課表';
     }
     if ($mid == 'class_id') {
-        $h2_title = $class_list_c[$key].' 班級課表  (級任：'.$class_teacher_list[$key].')';
+        $h2_title = ($class_list_c[$key] ?? $key) . ' 班級課表  (級任：' . ($class_teacher_list[$key] ?? '') . ')';
     }
     if ($mid == 'room') {
-        $h2_title = $key.'-教室課表';
+        $h2_title = $key . '-教室課表';
     }
     $section->addText($h2_title, $styleFont_h2, $styleParagraph_h2);
 
-    $PHPWord->addTableStyle('myTable', $styleTable, $styleFirstRow); //建立表格樣式
-    //$PHPWord->addTableStyle('myTable'); //建立表格樣式
     $table = $section->addTable('myTable');//建立表格
 
 
@@ -120,55 +135,82 @@ foreach ($timetable as $key => $table_data) {
 
     //課表內容
     for ($s = 1; $s <= $DEF_SET['sects']; ++$s) {
-        $table->addRow(); //新增一列
-        $time_str = preg_replace('/[~-]/', "~<w:br/>", $DEF_SET['time_list'][$s]);
-        $table->addCell(1000, $cellStyle)->addText($DEF_SET['sects_cht_list'][$s]."<w:br/> $time_str", $styleFont_cell_left, $style_cell_left); //新增一格
-        for ($i = 1; $i <= $DEF_SET['days']; ++$i) {
-            $cell_doc = '';
-            $show_w = 0;    //做有無單雙週課表
-            for ($w = 0; $w <= 2;++$w) {
-                if ($table_data[$i][$s][$w]['class_id']) {
-                    if ($w == 1) {
-                        $cell_doc .= '(單)';
-                    }
-                    if ($w == 2) {
-                        $cell_doc .= '(雙)';
-                    }
-                    if ($mid == 'teacher') {
-                        $cell_doc .= $class_list_c[$table_data[$i][$s][$w]['class_id']]."<w:br/>".$subject[$table_data[$i][$s][$w]['ss_id']]."<w:br/>".$table_data[$i][$s][$w]['room']."";
-                    }
-                    if ($mid == 'class_id') {
-                        $cell_doc .=  $subject[$table_data[$i][$s][$w]['ss_id']]."<w:br/>".$teacher_list[$table_data[$i][$s][$w]['teacher']]['name']."<w:br/>".$table_data[$i][$s][$w]['room']."";
-                    }
-                    if ($mid == 'room') {
-                        $cell_doc .= $class_list_c[$table_data[$i][$s][$w]['class_id']]."<w:br/>".$subject[$table_data[$i][$s][$w]['ss_id']]."<w:br/>".$teacher_list[$table_data[$i][$s][$w]['teacher']]['name']."";
-                    }
-                    $show_w = $w;
+        $isLastRow = ($s === $DEF_SET['sects']) && !(($s == $DEF_SET['m_sects']) && $DEF_SET['noon_show']);
+        $curLeftStyle = $isLastRow ? $lastRowLeftCellStyle : $cellStyle;
+        $curCellStyle = $isLastRow ? $lastRowCellStyle : null;
 
-                    //班級課表，科任
-                    if (($mid == 'class_id') and ($teacher_list[$table_data[$i][$s][$w]['teacher']]['name'] != $class_teacher_list[$key])) {
-                        if ($show_w  > 0) {
-                            $font = $styleFont_d_cell_red;
-                        } else {
-                            $font = $styleFont_cell_red;
-                        }
+        $table->addRow(); //新增一列
+        $leftCell = $table->addCell(1000, $curLeftStyle);
+        $leftCell->addText((string) ($DEF_SET['sects_cht_list'][$s] ?? ''), $styleFont_cell_left, $style_cell_left);
+        $time_raw = trim((string) ($DEF_SET['time_list'][$s] ?? ''));
+        if ($time_raw !== '') {
+            $time_parts = preg_split('/[~-]/', $time_raw);
+            if (is_array($time_parts) && count($time_parts) >= 2) {
+                $leftCell->addText(trim($time_parts[0]) . '~', $styleFont_cell_left, $style_cell_left);
+                $leftCell->addText(trim($time_parts[1]), $styleFont_cell_left, $style_cell_left);
+            } else {
+                $leftCell->addText($time_raw, $styleFont_cell_left, $style_cell_left);
+            }
+        }
+
+        for ($i = 1; $i <= $DEF_SET['days']; ++$i) {
+            $cell = $table->addCell(1600, $curCellStyle);
+            $has_written = false;
+
+            for ($w = 0; $w <= 2; ++$w) {
+                $cell_item = $table_data[$i][$s][$w] ?? null;
+
+                if (!empty($cell_item['class_id'])) {
+                    $prefix = '';
+                    if ($w == 1) {
+                        $prefix = '(單)';
+                    } elseif ($w == 2) {
+                        $prefix = '(雙)';
+                    }
+
+                    $subj_txt = (string) ($subject[$cell_item['ss_id']] ?? '');
+                    $tea_txt = (string) ($teacher_list[$cell_item['teacher']]['name'] ?? '');
+                    $cls_txt = (string) ($class_list_c[$cell_item['class_id']] ?? $cell_item['class_id']);
+                    $room_txt = trim((string) ($cell_item['room'] ?? ''));
+
+                    // 班級課表，科任文字顯示紅色
+                    if (($mid == 'class_id') && ($tea_txt !== ($class_teacher_list[$key] ?? ''))) {
+                        $font = ($w > 0) ? $styleFont_d_cell_red : $styleFont_cell_red;
                     } else {
-                        if ($show_w  > 0) {
-                            $font = $styleFont_d_cell;
-                        } else {
-                            $font = $styleFont_cell;
-                        }
+                        $font = ($w > 0) ? $styleFont_d_cell : $styleFont_cell;
+                    }
+
+                    $lines = [];
+                    if ($mid == 'teacher') {
+                        $lines = [$prefix . $cls_txt, $subj_txt, $room_txt];
+                    } elseif ($mid == 'class_id') {
+                        $lines = [$prefix . $subj_txt, $tea_txt, $room_txt];
+                    } elseif ($mid == 'room') {
+                        $lines = [$prefix . $cls_txt, $subj_txt, $tea_txt];
+                    }
+
+                    $lines = array_values(array_filter($lines, function ($line) {
+                        return $line !== '';
+                    }));
+
+                    foreach ($lines as $line) {
+                        $cell->addText($line, $font, $style_cell);
+                        $has_written = true;
                     }
                 }
             }
-            $table->addCell(1600)->addText($cell_doc, $font, $style_cell); //新增一格
+
+            if (!$has_written) {
+                $cell->addText('', $styleFont_cell, $style_cell);
+            }
         }
         if ( ($s == $DEF_SET['m_sects']) and  $DEF_SET['noon_show']  ) {
             //上午節數
+            $noonCellStyle = ($s === $DEF_SET['sects']) ? $lastRowLeftCellStyle : $cellStyle;
             $table->addRow(500); //新增一列
-            $table->addCell(1000, $cellStyle)->addText('午休', $styleFont_cell_top, $style_cell_top); //新增一格
+            $table->addCell(1000, $noonCellStyle)->addText('午休', $styleFont_cell_top, $style_cell_top); //新增一格
             for ($i = 1; $i <= $DEF_SET['days']; ++$i) {
-                $table->addCell(1600, $cellStyle)->addText('', $styleFont_cell_top, $style_cell_top); //新增一格
+                $table->addCell(1600, $noonCellStyle)->addText('', $styleFont_cell_top, $style_cell_top); //新增一格
             }
         }
     }

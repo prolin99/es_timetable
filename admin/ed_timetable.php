@@ -74,5 +74,6 @@ $data['error'] = check_timetable_double( $n_year , $n_semester );
 
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
+$xoopsTpl->assign('csrf_token', es_timetable_get_csrf_token());
 
 include_once 'footer.php';

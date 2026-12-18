@@ -113,6 +113,7 @@
 <script>
 var zindex = 1000;
 var selectedSubjectData = '';
+var esCsrfToken = '<{$csrf_token|default:""|escape:"javascript"}>';
 
 var now_teacher_array = [];
 now_teacher_array[1] = <{$data.my_teacher_id|intval}>;
@@ -120,7 +121,7 @@ now_teacher_array[2] = '<{$data.my_name|default:""|escape:"javascript"}>';
 
 var now_teacher_ref = 'tea_<{$data.my_teacher_id|intval}>_<{$data.my_name|default:""|escape:"javascript"}>';
 var subject_name = [];
-var subject_count = [];
+var subject_count = {};
 
 var subject_list_array = {};
 <{foreach key=s_key item=subject from=$data.subject_name|default:[]}>
@@ -264,20 +265,18 @@ function teacher_sect_show(do_mode, teacher_tab) {
 }
 
 function class_change() {
-    for (var i = 1; i <= 50; i++) {
-        subject_count[i] = 0;
-    }
+    subject_count = {};
     var class_id = <{$data.my_class_id|intval}>;
     ajax_get_table('class', class_id);
 }
 
 function show_subject_count() {
     var parts = [];
-    for (var i = 1; i <= 50; i++) {
-        if (subject_count[i] > 0 && subject_list_array[i]) {
-            parts.push(subject_list_array[i] + '：' + subject_count[i] + ' 節');
+    Object.keys(subject_count).forEach(function (key) {
+        if (subject_count[key] > 0 && subject_list_array[key]) {
+            parts.push(subject_list_array[key] + '：' + subject_count[key] + ' 節');
         }
-    }
+    });
     $('#sub_count').text(parts.length ? parts.join('、') : '尚無已排課程');
 }
 
@@ -335,10 +334,15 @@ function sect_show(sect, subject_data, now_teacher, old_sect) {
 
         initDraggableSubjects();
         if (old_sect !== undefined) {
-            ajax_time_table('del', old_sect, '', now_teacher_ref, '');
             $('#' + old_sect).html('');
+            ajax_time_table('del', old_sect, '', now_teacher_ref, '').done(function (res) {
+                if (res && !res.error) {
+                    ajax_time_table('add', sect, subject_data, now_teacher_ref, room);
+                }
+            });
+        } else {
+            ajax_time_table('add', sect, subject_data, now_teacher_ref, room);
         }
-        ajax_time_table('add', sect, subject_data, now_teacher_ref, room);
         announceLive('已排入科目：' + splits[2]);
     }
 }
@@ -357,10 +361,14 @@ $(document).on('click', '.btn-remove-subj', function (e) {
 
 var ajax_time_table = function (do_mode, sect_num, subject_data, user, room_place) {
     var class_id = <{$data.my_class_id|intval}>;
-    $.ajax({
+    $('#tt_error').addClass('d-none').text('');
+    return $.ajax({
         url: 'ajax_set_timetable.php',
-        type: 'GET',
-        dataType: 'text',
+        type: 'POST',
+        dataType: 'json',
+        headers: {
+            'X-CSRF-Token': esCsrfToken
+        },
         data: {
             year: <{$data.n_y|intval}>,
             semester: <{$data.n_s|intval}>,
@@ -369,10 +377,22 @@ var ajax_time_table = function (do_mode, sect_num, subject_data, user, room_plac
             subject: subject_data,
             teacher: user,
             room: room_place,
-            do: do_mode
+            do: do_mode,
+            csrf_token: esCsrfToken
+        },
+        success: function (res) {
+            if (!res || res.error) {
+                $('#tt_error').removeClass('d-none').text((res && res.error) ? res.error : '課表儲存失敗');
+                class_change();
+            }
         },
         error: function (xhr) {
-            $('#tt_error').removeClass('d-none').text('課表儲存失敗（狀態碼：' + xhr.status + '）');
+            var msg = '課表儲存失敗（狀態碼：' + xhr.status + '）';
+            if (xhr.responseJSON && xhr.responseJSON.error) {
+                msg = xhr.responseJSON.error;
+            }
+            $('#tt_error').removeClass('d-none').text(msg);
+            class_change();
         }
     });
 };

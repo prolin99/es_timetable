@@ -8,6 +8,10 @@
 include_once "header.php";
 include_once "../function.php";
 
+if (isset($GLOBALS['xoopsLogger']) && is_object($GLOBALS['xoopsLogger'])) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入PHPExcel_IOFactory 物件庫
 
@@ -21,8 +25,8 @@ $class_list_c = get_timetable_class_list_c();
 //檢查目前的課表
 $data['info'] = get_timetable_info();
 
-if ($_GET['mode']) {
-    $mid = $_GET['mode'];
+$mid = trim((string) ($_GET['mode'] ?? ''));
+if (in_array($mid, ['class_id', 'teacher', 'room'], true)) {
 
     //取得教師課表
     $timetable = get_timetable_data($mid, $data['info']['year'], $data['info']['semester']);

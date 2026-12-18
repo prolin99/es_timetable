@@ -1,11 +1,11 @@
 <?php
 //轉向經費減點如超鐘點等
-if (@$_POST['do_plus']) {
-    $beg_date = ($_POST['beg_date']);
-    $end_date = ($_POST['end_date']);
-    $over_id = ($_POST['over_id']);
-    $week_m = intval($_POST['week_m']);
-    header("Location: export_sign_plus.php?beg_date=$beg_date&end_date=$end_date&over_id=$over_id&week_m=$week_m");
+if (!empty($_POST['do_plus'])) {
+    $beg_date = preg_replace('/[^0-9\-]/', '', (string) ($_POST['beg_date'] ?? ''));
+    $end_date = preg_replace('/[^0-9\-]/', '', (string) ($_POST['end_date'] ?? ''));
+    $over_id = intval($_POST['over_id'] ?? 0);
+    $week_m = intval($_POST['week_m'] ?? 1);
+    header('Location: export_sign_plus.php?beg_date=' . rawurlencode($beg_date) . '&end_date=' . rawurlencode($end_date) . '&over_id=' . $over_id . '&week_m=' . $week_m);
     exit;
 }
 //  ------------------------------------------------------------------------ //
@@ -17,6 +17,10 @@ if (@$_POST['do_plus']) {
 /*-----------引入檔案區--------------*/
 include_once "header.php";
 include_once "../function.php";
+
+if (isset($GLOBALS['xoopsLogger']) && is_object($GLOBALS['xoopsLogger'])) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
 
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入PHPExcel_IOFactory 物件庫

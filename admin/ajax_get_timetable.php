@@ -13,8 +13,8 @@ $semester = intval($_GET['semester'] ?? 0);
 $id = intval($_GET['id'] ?? 0);
 $do = trim((string) ($_GET['do'] ?? ''));
 
-if (!$year || !$semester || !$id || $do === '') {
-    es_timetable_json_output(['error' => '缺少必要參數'], 400);
+if (!$year || !$semester || !$id || !in_array($do, ['class', 'teacher', 'room'], true)) {
+    es_timetable_json_output(['error' => '缺少或無效的必要參數'], 400);
 }
 
 $class_list_c = get_timetable_class_list_c('short');

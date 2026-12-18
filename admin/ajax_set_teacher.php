@@ -8,12 +8,14 @@
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/ajax_header.php';
 
-$id = intval($_GET['id'] ?? 0);
-$do = trim((string) ($_GET['do'] ?? ''));
-$setdata = (string) ($_GET['setdata'] ?? '');
+es_timetable_require_post_csrf();
 
-if (!$id) {
-    es_timetable_json_output(['error' => '缺少教師代號'], 400);
+$id = intval($_POST['id'] ?? 0);
+$do = trim((string) ($_POST['do'] ?? ''));
+$setdata = (string) ($_POST['setdata'] ?? '');
+
+if (!$id || !in_array($do, ['edit', 'edit_kind', 'hide', 'user_id'], true)) {
+    es_timetable_json_output(['error' => '缺少教師代號或無效的操作類型'], 400);
 }
 
 if ($do === 'edit_kind') {

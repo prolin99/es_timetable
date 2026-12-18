@@ -4,6 +4,7 @@
     </h2>
 
     <div id="room_status" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="room_error" class="alert alert-danger d-none" role="alert"></div>
 
     <div class="row g-3">
         <div class="col-12 col-lg-9" id="table_div">
@@ -129,6 +130,7 @@
                                         class="btn btn-outline-primary btn-sm show_room"
                                         id="room_btn_<{$i|intval}>"
                                         id_num="<{$i|intval}>"
+                                        aria-pressed="false"
                                         data="<{$room|escape:'html'}>">
                                     <{$room|escape:'html'}>
                                 </button>
@@ -150,6 +152,8 @@
 </div>
 
 <script>
+var esCsrfToken = '<{$csrf_token|default:""|escape:"javascript"}>';
+
 $(function () {
     $('.room_chk').hide();
 
@@ -164,8 +168,8 @@ $(function () {
 // 查看教室使用狀況
 $(document).on('click', '.show_room', function () {
     $('.room_chk').hide();
-    $('.show_room').removeClass('btn-primary').addClass('btn-outline-primary');
-    $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+    $('.show_room').removeClass('btn-primary').addClass('btn-outline-primary').attr('aria-pressed', 'false');
+    $(this).removeClass('btn-outline-primary').addClass('btn-primary').attr('aria-pressed', 'true');
 
     var v_id = $(this).attr('id_num');
     var roomName = $(this).text().trim();
@@ -240,16 +244,26 @@ $(document).on('click', '.plus', function () {
 });
 
 function save_teacher_room(do_mode, tid, sdata) {
+    $('#room_error').addClass('d-none').text('');
     $.ajax({
         url: 'ajax_set_teacher_room.php',
-        type: 'GET',
-        data: { do: do_mode, id: tid, setdata: sdata }
+        type: 'POST',
+        dataType: 'json',
+        headers: { 'X-CSRF-Token': esCsrfToken },
+        data: { do: do_mode, id: tid, setdata: sdata, csrf_token: esCsrfToken }
     })
-    .done(function () {
+    .done(function (res) {
+        if (res && res.error) {
+            $('#room_error').removeClass('d-none').text(res.error);
+            $('#room_status').text(res.error);
+            return;
+        }
         $('#room_status').text('已儲存教室或鐘點設定');
     })
-    .fail(function () {
-        $('#room_status').text('儲存失敗');
+    .fail(function (xhr) {
+        var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : ('儲存失敗（狀態碼：' + xhr.status + '）');
+        $('#room_error').removeClass('d-none').text(msg);
+        $('#room_status').text(msg);
     });
 }
 </script>

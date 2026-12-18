@@ -99,5 +99,6 @@ $xoopsTpl->assign('data_room', $data_room);
 $xoopsTpl->assign('room_list', $room_list);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
 $xoopsTpl->assign('tab', $tab);
+$xoopsTpl->assign('csrf_token', es_timetable_get_csrf_token());
 
 include_once 'footer.php';

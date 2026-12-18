@@ -43,10 +43,12 @@ $data['class_teacher'] = get_class_teacher_list();
 $data['select_class_id'] = isset($_GET['class_id']) ? intval($_GET['class_id']) : 0;
 
 /*-----------秀出結果區--------------*/
-$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$mod_dir = $xoopsModule->getVar('dirname');
+$mod_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module.css") ?: 1;
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/{$mod_dir}/css/module.css?v={$mod_css_v}");
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
-$xoopsTpl->assign('isUser', is_object($xoopsUser));
+$xoopsTpl->assign('isUser', es_timetable_is_teacher_user());
 
 include_once XOOPS_ROOT_PATH.'/footer.php';

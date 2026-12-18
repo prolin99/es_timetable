@@ -8,8 +8,10 @@
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/ajax_header.php';
 
-$id_raw = trim((string) ($_GET['id'] ?? ''));
-$setdata = (string) ($_GET['setdata'] ?? '');
+es_timetable_require_post_csrf();
+
+$id_raw = trim((string) ($_POST['id'] ?? ''));
+$setdata = (string) ($_POST['setdata'] ?? '');
 
 if ($id_raw === '') {
     es_timetable_json_output(['error' => '缺少必要參數'], 400);

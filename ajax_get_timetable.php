@@ -17,8 +17,12 @@ $semester = intval($_GET['semester'] ?? 0);
 $id = intval($_GET['id'] ?? 0);
 $do = trim((string) ($_GET['do'] ?? ''));
 
-if (!$year || !$semester || !$id || $do === '') {
-    es_timetable_json_output(['error' => '缺少必要參數'], 400);
+if (!$year || !$semester || !$id || !in_array($do, ['class', 'teacher'], true)) {
+    es_timetable_json_output(['error' => '缺少或無效的必要參數'], 400);
+}
+
+if ($do === 'teacher' && !es_timetable_is_teacher_user()) {
+    es_timetable_json_output(['error' => '無權限查詢教師課表'], 403);
 }
 
 $room_list = get_class_room_list($year, $semester);
@@ -45,7 +49,7 @@ if ($do === 'teacher') {
         . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND class_id = '{$id}' ORDER BY day, sector, week_d";
 }
 
-$result = $xoopsDB->queryF($sql);
+$result = $xoopsDB->query($sql);
 if (!$result) {
     es_timetable_json_output(['error' => '資料庫查詢失敗'], 500);
 }
@@ -62,11 +66,14 @@ while ($row = $xoopsDB->fetchArray($result)) {
         }
     }
     // 級任的課表教學組已設定的要保護
-    if (!empty($DEF_SET['self_chk']) && (int) ($row['self_chk'] ?? 0) === 0) {
+    if (!empty($DEF_SET['self_chk']) && intval($row['self_chk'] ?? 0) === 0) {
         $row['self_lock'] = 1;
     }
 
-    $data[$row['day']][$row['sector']][$row['week_d']] = $row;
+    $day = intval($row['day']);
+    $sector = intval($row['sector']);
+    $week_d = intval($row['week_d'] ?? 0);
+    $data[$day][$sector][$week_d] = $row;
 }
 
 es_timetable_json_output($data);

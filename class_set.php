@@ -59,14 +59,16 @@ $data['subject_name'] = $subject_name;
 
 //取得可設定的科目
 $subject_name = [];
-$y = substr($data['my_class_id'], 0, -2);
-$sql = ' select *  FROM  '.$xoopsDB->prefix('es_timetable_subject_year')." where grade='$y'  order by subject_id ";
+$y = $xoopsDB->escape(substr((string) $data['my_class_id'], 0, -2));
+$sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable_subject_year') . " WHERE grade = '{$y}' ORDER BY subject_id";
 
-$result = $xoopsDB->queryF($sql) or die($sql.'<br>'.$xoopsDB->error());
-while ($row = $xoopsDB->fetchArray($result)) {
-    $id = $row['subject_id'];
-    if (isset($all_subject_name[$id])) {
-        $subject_name[$id] = $all_subject_name[$id];
+$result = $xoopsDB->query($sql);
+if ($result) {
+    while ($row = $xoopsDB->fetchArray($result)) {
+        $id = $row['subject_id'];
+        if (isset($all_subject_name[$id])) {
+            $subject_name[$id] = $all_subject_name[$id];
+        }
     }
 }
 
@@ -82,9 +84,12 @@ $data['class_teacher'] = get_class_teacher_list();
 $data['my_table'] = get_ones_timetable('teacher', $data['n_y'], $data['n_s'], $data['my_teacher_id']);
 
 /*-----------秀出結果區--------------*/
-$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$mod_dir = $xoopsModule->getVar('dirname');
+$mod_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module.css") ?: 1;
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/{$mod_dir}/css/module.css?v={$mod_css_v}");
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
+$xoopsTpl->assign('csrf_token', es_timetable_get_csrf_token());
 
 include_once XOOPS_ROOT_PATH.'/footer.php';

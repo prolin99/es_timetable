@@ -21,6 +21,10 @@ if (!$year || !$semester || !$id || $do === '' || !preg_match('/^sect_(\d+)_(\d+
 $d = intval($m[1]);
 $s = intval($m[2]);
 
+if ($d < 1 || $d > $DEF_SET['days'] || $s < 1 || $s > $DEF_SET['sects']) {
+    es_timetable_json_output(['error' => '節次超出課表範圍'], 400);
+}
+
 $subject = get_subject_list();
 $teacher_list = get_table_teacher_data();
 
@@ -34,11 +38,9 @@ for ($w = 0; $w <= 2; ++$w) {
 
 $sql = 'SELECT * FROM ' . $xoopsDB->prefix('es_timetable')
     . " WHERE school_year = '{$year}' AND semester = '{$semester}' AND class_id = '{$id}'"
-    . " AND day = '{$d}' AND sector = '{$s}' ORDER BY day, sector";
+    . " AND day = '{$d}' AND sector = '{$s}' ORDER BY day, sector, week_d";
 
-sleep(1);
-
-$result = $xoopsDB->queryF($sql);
+$result = $xoopsDB->query($sql);
 if (!$result) {
     es_timetable_json_output(['error' => '資料庫查詢失敗'], 500);
 }

@@ -9,10 +9,12 @@
     <{/if}>
 
     <div id="teacher_status" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="teacher_error" class="alert alert-danger d-none" role="alert"></div>
 
     <div class="card mb-3">
         <div class="card-body">
-            <form action="set_teacher.php" enctype="multipart/form-data" method="post" class="row g-2 align-items-end">
+            <form action="set_teacher.php" method="post" class="row g-2 align-items-end">
+                <{$xoops_token|default:''}>
                 <div class="col-12 col-md-6">
                     <label for="new_teacher" class="form-label fw-bold">新增教師（可以逗號分隔多人）</label>
                     <input type="text" id="new_teacher" name="new_teacher" class="form-control" placeholder="例如：王小明,李小華">
@@ -121,6 +123,8 @@
 </div>
 
 <script>
+var esCsrfToken = '<{$csrf_token|default:""|escape:"javascript"}>';
+
 $(function () {
     // 解除網站會員連結
     $(document).on('click', '.btn-unlink-user', function () {
@@ -167,16 +171,26 @@ $(function () {
 });
 
 function save_teacher(do_mode, tid, sdata) {
+    $('#teacher_error').addClass('d-none').text('');
     $.ajax({
         url: 'ajax_set_teacher.php',
-        type: 'GET',
-        data: { do: do_mode, id: tid, setdata: sdata }
+        type: 'POST',
+        dataType: 'json',
+        headers: { 'X-CSRF-Token': esCsrfToken },
+        data: { do: do_mode, id: tid, setdata: sdata, csrf_token: esCsrfToken }
     })
-    .done(function () {
+    .done(function (res) {
+        if (res && res.error) {
+            $('#teacher_error').removeClass('d-none').text(res.error);
+            $('#teacher_status').text(res.error);
+            return;
+        }
         $('#teacher_status').text('已儲存教師設定');
     })
-    .fail(function () {
-        $('#teacher_status').text('儲存教師設定失敗');
+    .fail(function (xhr) {
+        var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : ('儲存教師設定失敗（狀態碼：' + xhr.status + '）');
+        $('#teacher_error').removeClass('d-none').text(msg);
+        $('#teacher_status').text(msg);
     });
 }
 </script>

@@ -12,7 +12,7 @@ include_once "function.php";
 
 //判斷是否對該模組有管理權限
 $isAdmin = false;
-if (isset($xoopsUser) && is_object($xoopsUser)) {
+if (isset($xoopsUser) && is_object($xoopsUser) && isset($xoopsModule) && is_object($xoopsModule)) {
     $module_id = $xoopsModule->getVar('mid');
     $isAdmin = $xoopsUser->isAdmin($module_id);
 }
@@ -26,6 +26,7 @@ $interface_icon['級任排課'] = 'fa-calendar-check-o';
 
 //模組後台
 if ($isAdmin) {
-    $interface_menu[_TAD_TO_ADMIN] = 'admin/main.php';
-    $interface_icon[_TAD_TO_ADMIN] = 'fa-chevron-right';
+    $toAdminLabel = defined('_TAD_TO_ADMIN') ? _TAD_TO_ADMIN : '管理後台';
+    $interface_menu[$toAdminLabel] = 'admin/main.php';
+    $interface_icon[$toAdminLabel] = 'fa-chevron-right';
 }

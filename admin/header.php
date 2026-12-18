@@ -39,9 +39,12 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 
 xoops_cp_header();
 
-// Define Stylesheet and JScript (aligned with tad_adm for Bootstrap 5 & XOOPS 2.7)
+// Define Stylesheet and JScript (aligned with tadnews for Bootstrap 5 & XOOPS 2.7)
+$mod_dir = $xoopsModule->getVar('dirname');
+$mod_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module.css") ?: 1;
+$adm_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/admin.css") ?: 1;
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $bootstrap = $_SESSION['bootstrap'] ?? '';
 $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$bootstrap}.css");
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+$xoTheme->addStylesheet("modules/{$mod_dir}/css/module.css?v={$mod_css_v}");
+$xoTheme->addStylesheet("modules/{$mod_dir}/css/admin.css?v={$adm_css_v}");

@@ -11,7 +11,8 @@
     <{if $data.info.year|default:0}>
         <div class="card mb-3">
             <div class="card-body">
-                <form action="main.php" enctype="multipart/form-data" method="post" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <form action="main.php" method="post" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <{$xoops_token|default:''}>
                     <h2 class="h4 mb-0">
                         目前課表：<{$data.info.year|escape:'html'}> 學年度 第 <{$data.info.semester|escape:'html'}> 學期
                     </h2>
@@ -35,7 +36,8 @@
         <div class="card mb-3">
             <div class="card-header fw-bold">參數設定</div>
             <div class="card-body">
-                <form action="main.php" enctype="multipart/form-data" method="post">
+                <form action="main.php" method="post">
+                    <{$xoops_token|default:''}>
                     <fieldset>
                         <legend class="visually-hidden">參數設定</legend>
                         <div class="form-check mb-3">
@@ -96,14 +98,16 @@
                         <div class="row g-3 align-items-end mb-3">
                             <div class="col-12 col-sm-6 col-md-2">
                                 <label for="beg_date" class="form-label">開始日期</label>
-                                <input type="text" id="beg_date" name="beg_date" class="form-control"
+                                <input type="text" id="beg_date" name="beg_date" class="form-control" autocomplete="off"
                                        onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"
+                                       onfocus="WdatePicker({dateFmt:'yyyy-MM-dd'})"
                                        value="<{$data.beg_date|default:''|escape:'html'}>" placeholder="YYYY-MM-DD">
                             </div>
                             <div class="col-12 col-sm-6 col-md-2">
                                 <label for="end_date" class="form-label">結束日期</label>
-                                <input type="text" id="end_date" name="end_date" class="form-control"
+                                <input type="text" id="end_date" name="end_date" class="form-control" autocomplete="off"
                                        onclick="WdatePicker({dateFmt:'yyyy-MM-dd'})"
+                                       onfocus="WdatePicker({dateFmt:'yyyy-MM-dd'})"
                                        value="<{$data.end_date|default:''|escape:'html'}>" placeholder="YYYY-MM-DD">
                             </div>
                             <div class="col-12 col-md-3">
@@ -155,7 +159,8 @@
         <div class="card mb-3">
             <div class="card-header fw-bold">複製成新學期</div>
             <div class="card-body">
-                <form action="main.php" enctype="multipart/form-data" method="post" class="row g-3 align-items-end">
+                <form action="main.php" method="post" class="row g-3 align-items-end">
+                    <{$xoops_token|default:''}>
                     <div class="col-12 col-sm-5 col-md-3">
                         <label for="copy_year" class="form-label">新學年度（如 114）</label>
                         <input type="text" id="copy_year" name="year" class="form-control" placeholder="如 114">
@@ -197,6 +202,7 @@
         <div class="card-header bg-danger text-white fw-bold">由教育部課表匯入建新學期</div>
         <div class="card-body">
             <form action="import_edu.php" enctype="multipart/form-data" method="post">
+                <{$xoops_token|default:''}>
                 <fieldset>
                     <legend class="visually-hidden">教育部課表匯入設定</legend>
                     <div class="row g-3 align-items-end mb-3">

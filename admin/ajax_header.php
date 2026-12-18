@@ -25,6 +25,8 @@ if (!is_object($xoopsModule)) {
     if (!headers_sent()) {
         http_response_code(500);
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('X-Content-Type-Options: nosniff');
     }
     echo json_encode(['error' => 'Module not found'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -37,6 +39,8 @@ if (!isset($xoopsUser) || !is_object($xoopsUser) || !$xoopsUser->isAdmin($xoopsM
     if (!headers_sent()) {
         http_response_code(403);
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('X-Content-Type-Options: nosniff');
     }
     echo json_encode(['error' => '無權限存取'], JSON_UNESCAPED_UNICODE);
     exit;

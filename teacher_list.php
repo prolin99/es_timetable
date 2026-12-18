@@ -12,13 +12,7 @@ $xoopsOption['template_main'] = 'es_timetable_show.tpl';
 
 include_once XOOPS_ROOT_PATH.'/header.php';
 
-$CanSearchTeacher = false;
-if (isset($xoopsUser) && is_object($xoopsUser)) {
-    //是教職員登入，可尋找教師
-    if (in_array($DEF_SET['teacher_group'], $xoopsUser->groups())) {
-        $CanSearchTeacher = true;
-    }
-}
+$CanSearchTeacher = es_timetable_is_teacher_user();
 
 /*-----------function區--------------*/
 //取得參數
@@ -75,7 +69,9 @@ if ($data['room_sel'] > 0) {
 $data['error'] = check_timetable_double($data['info']['year'], $data['info']['semester']);
 $data['isteacher'] = $CanSearchTeacher;
 /*-----------秀出結果區--------------*/
-$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
+$mod_dir = $xoopsModule->getVar('dirname');
+$mod_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/module.css") ?: 1;
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/{$mod_dir}/css/module.css?v={$mod_css_v}");
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('DEF_SET', $DEF_SET);
